@@ -635,7 +635,14 @@ try {
     const row = (id) => document.querySelector(`#pd-scoreboard tr[data-actor-id="${id}"]`);
     const out = { linked: game.actors.get(pcId)?.prototypeToken.actorLink === true };
     // A redraw replaces the part element, so a mark on it survives only if
-    // nothing redrew. A host actor's write must not; one of ours must.
+    // nothing redrew. A host actor's write must not; one of ours must. The
+    // NPC just added redraws the board too, so first wait for a quiet board.
+    out.settled = false;
+    for (let i = 0; i < 10 && !out.settled; i++) {
+      part().dataset.pdMark = "settle";
+      await wait(1000);
+      out.settled = part()?.dataset.pdMark === "settle";
+    }
     part().dataset.pdMark = "host";
     await game.actors.get(hostActorId).update({ "flags.world.pdSmoke": Date.now() });
     await wait(800);
@@ -668,7 +675,8 @@ try {
     return out;
   }, { pcId, hostActorId: hostBaseline.actorId });
   check(ninth.linked, "a new PC's prototype token is linked");
-  check(ninth.hostQuiet, "a host actor's change does not redraw the board");
+  check(ninth.settled && ninth.hostQuiet,
+    `a host actor's change does not redraw the board (quiet before: ${ninth.settled}, after: ${ninth.hostQuiet})`);
   check(ninth.oursRedrew, "…while a change to one of ours does (the mark above can see a redraw)");
   check(ninth.playerText, "the player's name on a row is hover text (data-tooltip-text), never HTML");
   check(ninth.boardFree === true, `the module leaves /board to the host (Hooks.call → ${ninth.boardFree})`);
