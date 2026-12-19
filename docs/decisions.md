@@ -407,8 +407,9 @@ Keep adding to "Things learned the hard way".
   hook makes the folder, then `actor.update({folder})`. The smoke's 25-character
   name check deleted its NPC before that update reached the server; the
   server refuses a write to a missing document, and core shows every
-  refused write as an error notice (and from 14.371 also `console.error`,
-  `client/helpers/socket-interface.mjs`). The `game.actors.has` check cannot
+  refused write as an error notice, which is also a console error, on every
+  build (`client/helpers/socket-interface.mjs`); earlier runs were only
+  luckier with the timing. The `game.actors.has` check cannot
   close it: the delete is still in flight. A person cannot delete in that
   tenth of a second, so the code stays and the smoke waits for the folder.
   14.371's server also reads `_id` of the missing document before its own

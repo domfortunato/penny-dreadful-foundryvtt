@@ -279,8 +279,8 @@ try {
     const updated = npc.name;
     // The world's first actor of ours: its createActor hook is still making the
     // folder, and moves it in after. Deleted before that, the move reaches the
-    // server for an actor that is gone (an error notice, and a console error
-    // from 14.371 on), so let it land first, as a person always does.
+    // server for an actor that is gone (an error notice and a console error),
+    // so let it land first, as a person always does.
     const deadline = Date.now() + 8000;
     while (!npc.folder && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100));
     await npc.delete();
