@@ -346,3 +346,25 @@ Keep adding to "Things learned the hard way".
   `username` field, not a user list; and every POST to the server needs an
   `Origin` header, or it answers "The request could not be processed."
   `tools/dev/join.mjs` handles the first, `setupPost` the second.
+  From 14.369 the join page is a `userId` dropdown again, with an active
+  user's option disabled; `submitJoin` reads `game.users` off the join page
+  and takes whichever form is there, waiting out a busy user.
+- THE PROBE FARM (2026-12-18). The ops repo's fleet (`fortunato/foundry-ops`,
+  `fleet/projects.tsv` rows `penny-dreadful`, `-14370`, `-14369`, `-14368`)
+  runs `dev:smoke-module` and `dev:detach` on eleven boxes and four Foundry
+  builds (14.368–14.371), in a Base Knavery world `penny-dreadful-probe`
+  staged from an archive on greaves. Before each box's snapshot is taken,
+  `tools/dev/settle-world.mjs` turns the module on and refuses a world that
+  holds a probe's leftovers. Off localhost the module smoke never creates,
+  shuts down or junctions anything, and refuses any world not ending in
+  `-probe` (or `pd-module-host`): it deletes every mini-game actor and
+  message where it runs. Playwright is pinned at 1.61.1 to match the farm's
+  browser image. The host's role labels are checked against the host's own
+  English lang file, not a list of Air Bladder's. First runs: detach 12/12
+  and smoke-module 71/72 on every build. The one red is Base Knavery's:
+  `KnaveryActor#getRollData` reads `system.abilities` for every type but
+  `npc`, and core 14 calls `getRollData()` from `applyActiveEffects` for
+  every actor (actor.mjs:238), so each mini-game actor logs "Failed data
+  preparation". The mini game's data is prepared in `prepareBaseData`,
+  before that throw, so nothing of ours breaks; green waits on a guard in
+  Base Knavery and a new archive.
