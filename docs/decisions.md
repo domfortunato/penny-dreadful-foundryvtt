@@ -389,6 +389,31 @@ Keep adding to "Things learned the hard way".
   untested: the system rows install no module. The smoke prints the farm's
   summary line, scales its watchdog by MB_TIME_SCALE and writes screenshots
   to MB_SHOTS, as the module smoke does.
+- 14.370 TURNED THE COIN OVER (found on the first system run, 2026-12-19,
+  `20261219T153617Z-penny-dreadful-system-dev`, smoke 115/118 on 14.371).
+  The smoke forced tails with `CONFIG.Dice.randomUniform = () => 0.1`.
+  Through 14.369 a coin is `Coin#mapRandomFace` = `Math.round(u)`, so 0.1
+  is tails; from 14.370 a coin is a die with `minValue` 0, mapped by
+  `DiceTerm#mapRandomFace` = `minValue - 1 + Math.ceil((1 - u) * faces)`
+  (`client/dice/terms/dice.mjs`), so 0.1 is heads and 0.9 is tails. Alice's
+  ten-penny flip came up ten heads and its check took the "or a success"
+  branch it allowed; the NPC's five-penny death failed outright. The game is
+  not affected: the coin is still fair and heads is still 1. So the smoke
+  asks the build which number is tails (`forceTails`: `[0.1, 0.9]`, the one
+  `new Coin({}).mapRandomFace` maps to 0), and the ten-penny check now
+  demands the death. Never force a die with a fixed number again.
+- THE FOLDER MOVE RACES A QUICK DELETE (same run). The world's first actor
+  of ours has no folder to be created into, so the creator's `createActor`
+  hook makes the folder, then `actor.update({folder})`. The smoke's 25-character
+  name check deleted its NPC before that update reached the server; the
+  server refuses a write to a missing document, and core shows every
+  refused write as an error notice (and from 14.371 also `console.error`,
+  `client/helpers/socket-interface.mjs`). The `game.actors.has` check cannot
+  close it: the delete is still in flight. A person cannot delete in that
+  tenth of a second, so the code stays and the smoke waits for the folder.
+  14.371's server also reads `_id` of the missing document before its own
+  "does not exist!" check, so the notice says "Cannot read properties of
+  undefined (reading '_id')": core's bug, not ours.
 - A STRING'S PLACEHOLDERS ARE CHECKED AGAINST THE CODE (eighth review,
   fixed 2026-12-18). `tools/dev/i18n-placeholders.mjs` reads every call
   site: ESLint's own parser (espree, resolved through ESLint) for

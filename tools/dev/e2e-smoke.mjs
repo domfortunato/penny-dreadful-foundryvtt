@@ -128,6 +128,18 @@ const setShowNextTime = (page, on) => page.evaluate((v) => {
   box.dispatchEvent(new Event("change", { bubbles: true }));
 }, on);
 const closeHowTo = (page) => page.evaluate(() => document.querySelector("#pd-how-to .pd-how-to-close")?.click());
+// Every coin this client throws lands tails until unforceCoins. 14.370 made the
+// coin a die with faces 0 and 1 mapped by minValue - 1 + ceil((1 - u) * 2)
+// (dice.mjs mapRandomFace); before it, Coin's own Math.round(u). The same u
+// gives opposite faces on the two, so ask the build which one is tails.
+const forceTails = (page) => page.evaluate(() => {
+  const coin = new foundry.dice.terms.Coin({});
+  const u = [0.1, 0.9].find((x) => coin.mapRandomFace(x) === 0);
+  globalThis.__pdRandom = CONFIG.Dice.randomUniform;
+  CONFIG.Dice.randomUniform = () => u;
+  return u;
+});
+const unforceCoins = (page) => page.evaluate(() => { if (globalThis.__pdRandom) CONFIG.Dice.randomUniform = globalThis.__pdRandom; });
 
 const browser = await chromium.launch({ headless: true });
 const WATCHDOG_MS = Math.round(480000 * TIME_SCALE);
@@ -265,6 +277,12 @@ try {
     const created = npc.name;
     await npc.update({ name: `${long} the Third` });
     const updated = npc.name;
+    // The world's first actor of ours: its createActor hook is still making the
+    // folder, and moves it in after. Deleted before that, the move reaches the
+    // server for an actor that is gone (an error notice, and a console error
+    // from 14.371 on), so let it land first, as a person always does.
+    const deadline = Date.now() + 8000;
+    while (!npc.folder && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100));
     await npc.delete();
     return { created, updated };
   });
@@ -539,7 +557,7 @@ try {
   check(afterAdd === s3.pennies + 1, `+ raised pennies to ${afterAdd}`);
   await gm.evaluate(async (id) => { await game.actors.get(id).update({ "system.pennies": 10 }); }, aliceId);
   // Force tails on Alice's client so the ten-penny failure is deterministic.
-  await al.evaluate(() => { globalThis.__pdRandom = CONFIG.Dice.randomUniform; CONFIG.Dice.randomUniform = () => 0.1; });
+  check((await forceTails(al)) !== undefined, "this build has a random number that throws tails");
   await gm.click(`#pd-scoreboard tr[data-actor-id="${aliceId}"] button[data-action="issueChallenge"][data-ds="5"]`);
   await al.waitForFunction(() => { const c = [...document.querySelectorAll("#chat .pd-request-card")].pop(); return !!c?.querySelector("button.pd-request-flip"); }, null, { timeout: 15000 }).catch(() => {});
   await al.locator("#chat .pd-request-card button.pd-request-flip").last().click({ timeout: 10000 }).catch(() => fail("no second request card"));
@@ -551,10 +569,8 @@ try {
     return { dead: a.system.dead, pennies: a.system.pennies, outcome: msg?.getFlag("penny-dreadful", "flip")?.outcome, heads: msg?.getFlag("penny-dreadful", "flip")?.heads,
       skull: !!document.querySelector(`#pd-scoreboard tr[data-actor-id="${id}"] td.pd-dead i.fa-skull`) };
   }, aliceId);
-  console.log(JSON.stringify(s4));
-  if (s4.outcome === "death") check(s4.dead && s4.skull, "ten-penny failure marked Alice dead with a skull");
-  else check(!s4.dead && s4.pennies === 10, `ten pennies, ${s4.heads} heads vs DL 5: ${s4.outcome}`);
-  await al.evaluate(() => { if (globalThis.__pdRandom) CONFIG.Dice.randomUniform = globalThis.__pdRandom; });
+  check(s4.outcome === "death" && s4.heads === 0 && s4.dead && s4.skull, `ten tails at ten pennies marked Alice dead with a skull (${JSON.stringify(s4)})`);
+  await unforceCoins(al);
   await gm.screenshot({ path: `${OUT}/gm-3.png` });
 
   // Revive via minus if dead.
@@ -705,7 +721,7 @@ try {
     await gm.waitForFunction(() => game.settings.get("penny-dreadful", "holdCoins") === true, null, { timeout: 10000 })
       .then(() => ok("Director turned the coin hold on")).catch(() => fail("hold toggle did not set"));
   }
-  await gm.evaluate(() => { globalThis.__pdRandom = CONFIG.Dice.randomUniform; CONFIG.Dice.randomUniform = () => 0.1; });
+  await forceTails(gm);
   // Nobody flips for someone else: even with owner rights on the NPC, Alice gets no Flip, on the board or the card.
   await gm.evaluate(async (id) => { await game.actors.get(id).update({ "ownership.default": CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER }); }, npcId);
   await gm.click(`#pd-scoreboard tr[data-actor-id="${npcId}"] button[data-action="issueChallenge"][data-ds="1"]`);
@@ -724,15 +740,15 @@ try {
   await gm.click(`#pd-scoreboard tr[data-actor-id="${npcId}"] button[data-action="flip"]`);
   await gm.waitForFunction((id) => game.actors.get(id).system.challenge.ds === null, npcId, { timeout: 30000 })
     .then(() => ok("Director flipped for the NPC")).catch(() => fail("NPC flip never resolved"));
-  await gm.evaluate(() => { if (globalThis.__pdRandom) CONFIG.Dice.randomUniform = globalThis.__pdRandom; });
+  await unforceCoins(gm);
   await gm.waitForFunction((id) => !!document.querySelector(`#pd-scoreboard tr[data-actor-id="${id}"] td.pd-dead i.fa-skull`), npcId, { timeout: 15000 }).catch(() => {});
   const s6 = await gm.evaluate((id) => {
     const msg = game.messages.contents.findLast((m) => m.getFlag("penny-dreadful", "flip"));
     return { dead: game.actors.get(id).system.dead, outcome: msg?.getFlag("penny-dreadful", "flip")?.outcome, text: msg?.content ?? "",
       skull: !!document.querySelector(`#pd-scoreboard tr[data-actor-id="${id}"] td.pd-dead i.fa-skull`) };
   }, npcId);
-  check(s6.outcome === "death" && s6.dead && s6.skull, "five-penny failure marked the NPC dead with a skull");
-  check(/[Ww]ith 5 pennies/.test(s6.text), "death card names the five pennies");
+  check(s6.outcome === "death" && s6.dead && s6.skull, `five-penny failure marked the NPC dead with a skull (${JSON.stringify({ ...s6, text: undefined })})`);
+  check(/[Ww]ith 5 pennies/.test(s6.text), `death card names the five pennies (${s6.text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160)})`);
   // Nothing of the system's is parked on screen after a flip: the chat card is the only trace.
   check(await gm.evaluate(() => !document.querySelector("body > .pd-coins, body > [class*='pd-coin']")), "no system element left on screen outside the chat log");
   if (dsn) {
