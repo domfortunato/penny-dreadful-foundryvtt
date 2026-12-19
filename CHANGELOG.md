@@ -13,7 +13,7 @@ body before anything is written. The procedure is in [RELEASE.md](RELEASE.md).
 - The How To's links (the rules, the odds, the jump to the players' section) work from the keyboard: Tab to one, then Enter or Space, in the How To window and in its compendium journal. The link that has the focus is outlined
 - Module: the How To names the ⋮ menu's Start and End and the Configure Settings switch exactly as they appear
 - Module: the new one-shot confirm no longer promises fresh PCs while the mini-game is off, when none are made
-- A shorter README. LICENSE.txt names module.json and says which journals are game text (the rules) and which are documentation (the How To, the odds)
+- A shorter README with a new screenshot, an AI statement (also in the module's description) and the game described as "a minimalist horror TTRPG played using only pennies". LICENSE.txt names module.json and says which journals are game text (the rules) and which are documentation (the How To, the odds)
 - Verified on Foundry 14.371, the system and the module (both tested on 14.368 to 14.371)
 - Translation keys now start with `PENNYDREADFUL.` instead of `PD.`, so they cannot collide with another package's. A translation made for an earlier version needs its keys renamed
 - The sheet: clearing the Pennies box no longer drops the row to one penny; the count comes back
