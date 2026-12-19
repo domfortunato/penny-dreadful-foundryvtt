@@ -60,10 +60,8 @@ with a one-line rule here.
 ## Git flow
 
 - `dev` holds all work; `master` is the released state. No hotfixes.
-- The history here starts at one fresh commit (2026-12-18). History before
-  0.1.0 lives in the private Gitea repo `fortunato/penny-dreadful-history`
-  (never mirrored). Look there before changing something whose reason is not
-  recorded.
+- The history here starts at one fresh commit (2026-12-18); nothing older is
+  kept anywhere. `docs/decisions.md` is the only record of why.
 - `origin` is Gitea (`fortunato/penny-dreadful-foundryvtt`, public on the LAN,
   as the probe farm needs); it
   push-mirrors to `penny-dreadful-foundryvtt` on GitHub, whose releases carry
