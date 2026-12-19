@@ -372,8 +372,11 @@ Keep adding to "Things learned the hard way".
   preparation". The mini-game's data is prepared in `prepareBaseData`,
   before that throw, so nothing of ours breaks. The guard landed on Base
   Knavery's `dev` on 2026-12-19 (with two more for other packages' actor
-  types: `_preCreate`'s NPC defaults and the change log); green waits on a
-  Base Knavery release and a new archive with it.
+  types: `_preCreate`'s NPC defaults and the change log). A new archive,
+  `penny-dreadful-probe-2026-12-19.tgz` (made 13:42 UTC, not by the session
+  that wrote this), carries that `dev` build, so the "STR" errors are gone.
+  That build also files a new character in its Party folder at creation,
+  so the smoke's host-actor check now asks only that we never move it.
 - THE SYSTEM HAS FARM ROWS TOO (2026-12-19). `penny-dreadful-system`,
   `-14370`, `-14369`, `-14368` (package `penny-dreadful`, same repo and
   clone) run `dev:smoke` and `dev:detach` in `penny-dreadful-system-probe`,
@@ -499,8 +502,9 @@ Keep adding to "Things learned the hard way".
   Overrides still win: core reapplies them whenever a prototype token's data
   is loaded (`PrototypeToken#_initializeSource`, `common/data/data.mjs`). A
   host system's `_preCreate` runs before the hook (`client-backend.mjs`
-  103-104) and changes the source, not the creation data, so Base Knavery
-  0.4.4 marking our actors hostile does not stop it. Existing actors are not
+  103-104) and changes the source, not the creation data, so a host that
+  marks our actors hostile there (Base Knavery before its 2026-12-19 guard)
+  does not stop it. Existing actors are not
   migrated. Both smokes check it.
 - A STOOD-DOWN MODULE REFUSES ITS OWN TYPES (ninth review). In a Penny
   Dreadful system world the module stays off, but core still offers its two

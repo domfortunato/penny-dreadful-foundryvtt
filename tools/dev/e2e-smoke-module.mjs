@@ -331,7 +331,10 @@ try {
     const hostType = game.documentTypes.Actor.find((t) => t !== "base" && !t.startsWith(id));
     const actor = await foundry.documents.Actor.create({ name: "Host Keepsake", type: hostType });
     const msg = await foundry.documents.ChatMessage.create({ content: "The host campaign was here." });
-    return { hostType, actorId: actor.id, msgId: msg.id };
+    // Where the host filed it, if anywhere: Base Knavery 1.0 puts a new
+    // character in its Party folder (KnaveryActor._preCreate), 0.4 left it at
+    // the root. Ours is only never to move it.
+    return { hostType, actorId: actor.id, msgId: msg.id, folder: actor.folder?.id ?? null };
   }, MODULE_ID);
   ok(`host keepsakes created (a "${hostBaseline.hostType}" actor and a chat message)`);
 
@@ -350,6 +353,7 @@ try {
       flagged: !!folder?.flags?.[id]?.actorFolder,
       topLevel: !!folder && !folder.folder,
       folders: game.folders.filter((f) => f.type === "Actor" && f.flags?.[id]?.actorFolder).length,
+      ours: folder?.id ?? null,
       hostFolder: game.actors.get(hostActorId)?.folder?.id ?? null,
     };
     await npc.delete();
@@ -357,7 +361,8 @@ try {
   }, { id: MODULE_ID, hostActorId: hostBaseline.actorId });
   check(filing.before === 0 && filing.name === "Penny Dreadful" && filing.flagged && filing.topLevel && filing.folders === 1,
     `with no folder yet, our first NPC made one "Penny Dreadful" folder and moved in (${JSON.stringify(filing)})`);
-  check(filing.hostFolder === null, "the host's actor stays at the root");
+  check(filing.hostFolder === hostBaseline.folder && (filing.ours === null || filing.hostFolder !== filing.ours),
+    `the host's actor stays where the host put it (${hostBaseline.folder ?? "the root"}), never in ours`);
 
   // Dom's rule — a character's name is at most 25 characters — holds for
   // OUR types, and a guest never trims a host actor's name.
