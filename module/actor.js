@@ -106,6 +106,14 @@ export const registerActorHooks = () => {
     // unlinked token's copy shares the actor's id but not its data. Only when
     // the creation data says nothing: an import or a duplicate keeps its own.
     if (!foundry.utils.hasProperty(data, "prototypeToken.actorLink")) update["prototypeToken.actorLink"] = true;
+    // A PC is on the players' side (Dom, 2026-12-19): its tokens are friendly.
+    // Core's default is hostile (common/documents/token.mjs:75), which NPCs
+    // keep. Again only when the creation data says nothing. A Director's
+    // Prototype Token Overrides still win: core reapplies them whenever the
+    // token's data is loaded (PrototypeToken#_initializeSource).
+    if (actor.type === TYPE_PC && !foundry.utils.hasProperty(data, "prototypeToken.disposition")) {
+      update["prototypeToken.disposition"] = CONST.TOKEN_DISPOSITIONS.FRIENDLY;
+    }
     const folder = !actor.pack && !options.pack && !actor._source.folder ? actorFolder() : null;
     if (folder) update.folder = folder.id;
     if (Object.keys(update).length) actor.updateSource(update);

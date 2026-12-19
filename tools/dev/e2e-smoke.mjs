@@ -669,6 +669,21 @@ try {
   });
   check(tags.alice?.endsWith("(PC-PD)") && tags.killer?.endsWith("(NPC-PD)") && tags.storedName === "The Killer",
     `the Actors tab tags PCs and NPCs, names stay clean (${JSON.stringify(tags)})`);
+  // Dom (2026-12-19): a PC's tokens are friendly, an NPC's keep core's
+  // hostile, and creation data that names a disposition keeps it.
+  const sides = await gm.evaluate(async ([a, n]) => {
+    const D = CONST.TOKEN_DISPOSITIONS;
+    const named = await foundry.documents.Actor.create({ name: "Smoke Neutral", type: "character", prototypeToken: { disposition: D.NEUTRAL } });
+    const out = {
+      alice: game.actors.get(a).prototypeToken.disposition === D.FRIENDLY,
+      killer: game.actors.get(n).prototypeToken.disposition === D.HOSTILE,
+      named: named.prototypeToken.disposition === D.NEUTRAL,
+    };
+    await named.delete();
+    return out;
+  }, [aliceId, npcId]);
+  check(sides.alice && sides.killer && sides.named,
+    `a PC's tokens are friendly, an NPC's hostile, a disposition given at creation kept (${JSON.stringify(sides)})`);
   const sizes = await al.evaluate(() => ({
     own: parseFloat(getComputedStyle(document.querySelector("#pd-scoreboard .pd-name-btn")).fontSize),
     npc: parseFloat(getComputedStyle(document.querySelector("#pd-scoreboard .pd-name-text")).fontSize),

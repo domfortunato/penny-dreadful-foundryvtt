@@ -634,6 +634,11 @@ try {
     const part = () => document.querySelector('#pd-scoreboard [data-application-part="board"]');
     const row = (id) => document.querySelector(`#pd-scoreboard tr[data-actor-id="${id}"]`);
     const out = { linked: game.actors.get(pcId)?.prototypeToken.actorLink === true };
+    // Dom (2026-12-19): a PC's tokens are friendly; an NPC's keep core's hostile.
+    out.sides = {
+      pc: game.actors.get(pcId)?.prototypeToken.disposition === CONST.TOKEN_DISPOSITIONS.FRIENDLY,
+      npc: game.actors.getName("Module Smoke NPC")?.prototypeToken.disposition === CONST.TOKEN_DISPOSITIONS.HOSTILE,
+    };
     // A redraw replaces the part element, so a mark on it survives only if
     // nothing redrew. A host actor's write must not; one of ours must. The
     // NPC just added redraws the board too, so first wait for a quiet board.
@@ -679,6 +684,7 @@ try {
     return out;
   }, { pcId, hostActorId: hostBaseline.actorId });
   check(ninth.linked, "a new PC's prototype token is linked");
+  check(ninth.sides.pc && ninth.sides.npc, `a new PC's tokens are friendly, a new NPC's hostile (${JSON.stringify(ninth.sides)})`);
   check(ninth.settled && ninth.hostQuiet,
     `a host actor's change does not redraw the board (quiet before: ${ninth.settled}, after: ${ninth.hostQuiet})`);
   check(ninth.oursRedrew, "…while a change to one of ours does (the mark above can see a redraw)");

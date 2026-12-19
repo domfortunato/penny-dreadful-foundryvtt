@@ -490,6 +490,18 @@ Keep adding to "Things learned the hard way".
   sets `prototypeToken.actorLink: true` only when the creation data says
   nothing, so an import or a duplicate keeps its own. Existing actors are
   not migrated.
+- A PC'S TOKENS ARE FRIENDLY (Dom, 2026-12-19: "should get Friendly tokens
+  by default"). Core's default disposition is hostile
+  (`common/documents/token.mjs:75`), so every PC's token wore the enemy's
+  colour. The same `preCreateActor` hook sets
+  `prototypeToken.disposition: FRIENDLY` for TYPE_PC only when the creation
+  data names none; NPCs keep core's hostile. A Director's Prototype Token
+  Overrides still win: core reapplies them whenever a prototype token's data
+  is loaded (`PrototypeToken#_initializeSource`, `common/data/data.mjs`). A
+  host system's `_preCreate` runs before the hook (`client-backend.mjs`
+  103-104) and changes the source, not the creation data, so Base Knavery
+  0.4.4 marking our actors hostile does not stop it. Existing actors are not
+  migrated. Both smokes check it.
 - A STOOD-DOWN MODULE REFUSES ITS OWN TYPES (ninth review). In a Penny
   Dreadful system world the module stays off, but core still offers its two
   actor types in Create Actor: `Document.TYPES` reads `game.model`, built

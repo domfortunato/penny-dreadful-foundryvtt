@@ -20,6 +20,7 @@ body before anything is written. The procedure is in [RELEASE.md](RELEASE.md).
 - The board keeps the keyboard focus on the button you pressed when it redraws, so pressing Enter on + twice adds two pennies
 - The board: a dead row's DL buttons say why they are greyed out, and a player's name shows whole in its hover text, angle brackets and all
 - New PCs and NPCs have linked tokens: a Dead tick or a penny set on a token's sheet is the row's own. Actors already in a world are unchanged
+- New PCs have friendly tokens (Foundry's default is hostile); NPCs stay hostile. A disposition set in the world's Prototype Token Overrides still wins. Actors already in a world are unchanged
 - System: a Gamemaster account the system renamed "The Director" and you renamed since keeps your name; before, it went back to The Director at every load
 - Module: changes to your campaign's own actors no longer redraw the board or the flip requests in chat
 - Module: `/board` and `/scoreboard` are left to your world; the coin and Alt+B open the board. The system keeps both commands

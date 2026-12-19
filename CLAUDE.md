@@ -126,7 +126,8 @@ with a one-line rule here.
 - The Director rename re-applies only while the account bears `renamedTo`.
 - A blank number field on the sheet is "not changed", never the field's initial.
 - The board restores focus by row, action and DL (`_preSyncPartState`).
-- Our actors' prototype tokens are linked unless the creation data says otherwise.
+- Our actors' prototype tokens are linked, and a PC's friendly, unless the
+  creation data says otherwise.
 - `/board` and `/scoreboard` are the system's; the module takes no chat command.
 - A test forces coins with `forceTails` (asks the build), never a fixed
   `randomUniform`: 14.370 turned the coin over.
