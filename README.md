@@ -69,5 +69,8 @@ doesn't endorse it.
 Everything else, including the How To and the odds table, is MIT, © 2026
 Dom Bosco. See [LICENSE.txt](LICENSE.txt).
 
-The code was written with help from Claude Code. No game text was generated
-by AI.
+## AI statement
+
+An AI coding assistant was used to create this module and system, and will be
+used to maintain them. They contain no AI-generated art, music or game
+content, and never will.
