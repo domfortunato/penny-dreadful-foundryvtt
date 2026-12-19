@@ -1,43 +1,79 @@
 /**
- * Fill in and submit Foundry's /join form, for the smokes.
+ * Fill in and submit Foundry's /join form, for the probes.
  *
- * Up to 14.367 the form offers a <select name="userid"> of every user; from
- * 14.368 it is a typed <input name="username"> and lists nobody. `name`
- * null means "the GM": the first user on the old form, and on the new one
- * the first of `gmNames` that gets in. Pass the names the world really has
- * ("The Director" for the system, "Warden" for the Air Bladder host world):
- * every wrong guess makes Foundry log a console error.
+ * The form differs by build: a <select name="userid"> up to 14.367, a typed
+ * <input name="username"> on 14.368, and a <select name="userId"> again from
+ * 14.369, where a user already in the world is a disabled option. The join
+ * page carries the world's users in `game.users`, so `name` null means the
+ * Gamemaster (the first role-4 user) and is found there; `gmNames` is the
+ * fallback for a page with no user list ("The Director" for the system,
+ * "Warden" for the Air Bladder host world): every wrong guess makes Foundry
+ * log a console error. A user who already holds a session is waited out for
+ * 20 seconds (a parked tab, an orphaned browser), then refused.
+ * MB_TIME_SCALE (the probe farm's, default 1) stretches every wait.
  * Resolves to the name used once /game is loading; throws if none got in.
  */
 export async function submitJoin(page, url, name, gmNames = []) {
-  await page.goto(`${url}/join`, { waitUntil: "networkidle", timeout: 60000 });
-  await page.waitForSelector('select[name="userid"], input[name="username"]', { state: "attached", timeout: 30000 });
-  const submit = () => page.locator('button[type="submit"][name="join"], form#join-game button[type="submit"]').first().click({ timeout: 15000 });
+  const scale = Math.max(1, Number(process.env.MB_TIME_SCALE) || 1);
+  const ms = (n) => Math.round(n * scale);
+  const SELECT = 'select[name="userid" i]';
+  const open = async () => {
+    await page.goto(`${url}/join`, { waitUntil: "networkidle", timeout: ms(60000) });
+    await page.waitForSelector(`${SELECT} option[value]:not([value=""]), input[name="username"]`, { state: "attached", timeout: ms(30000) });
+  };
+  const submit = () => page.locator('button[type="submit"][name="join"], form#join-game button[type="submit"]').first().click({ timeout: ms(15000) });
+  const reachedGame = () => page.waitForURL(/\/game\b/, { timeout: ms(15000) }).then(() => true, () => false);
 
-  if (await page.locator('select[name="userid"]').count()) {
-    await page.waitForSelector('select[name="userid"] option[value]:not([value=""])', { state: "attached", timeout: 30000 });
-    const picked = await page.evaluate((name) => {
-      const s = document.querySelector('select[name="userid"]');
-      const opt = [...s.options].find((o) => o.value && (name === null || o.textContent.trim() === name));
-      if (!opt) return null;
-      s.value = opt.value;
-      s.dispatchEvent(new Event("change", { bubbles: true }));
-      return opt.textContent.trim();
-    }, name);
-    if (!picked) throw new Error(`joinAs: no user ${name ?? "(first)"} offered`);
-    await submit();
-    return picked;
+  await open();
+  const deadline = Date.now() + ms(20000);
+  for (;;) {
+    const r = await page.evaluate(({ name, sel }) => {
+      const raw = globalThis.game?.users;
+      const users = raw?.contents ?? (Array.isArray(raw) ? raw : []);
+      const user = name ? users.find((u) => u.name === name) : users.find((u) => u.role === 4);
+      const select = document.querySelector(sel);
+      if (select) {
+        const opts = [...select.options].filter((o) => o.value);
+        const opt = user
+          ? opts.find((o) => o.value === (user.id ?? user._id))
+          : opts.find((o) => name === null || o.textContent.trim() === name);
+        if (!opt) return { picked: null };
+        if (opt.disabled || user?.active === true) return { busy: opt.textContent.trim() };
+        select.value = opt.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        return { picked: opt.textContent.trim(), form: "select" };
+      }
+      if (!user) return { picked: null, listed: users.length > 0 };
+      if (user.active === true) return { busy: user.name };
+      return { picked: user.name, form: "input" };
+    }, { name, sel: SELECT });
+
+    if (r.busy) {
+      if (Date.now() > deadline) throw new Error(`joinAs: "${r.busy}" already holds a session in this world (a parked tab or an orphaned probe browser)`);
+      await page.waitForTimeout(2000);
+      await open();
+      continue;
+    }
+    if (r.form === "select") {
+      await submit();
+      return r.picked;
+    }
+    if (r.form === "input") {
+      await page.fill('input[name="username"]', r.picked);
+      await submit();
+      if (await reachedGame()) return r.picked;
+      throw new Error(`joinAs: ${r.picked} was refused at /join`);
+    }
+    if (r.listed) throw new Error(`joinAs: the world has no ${name ? `user "${name}"` : "Gamemaster user"}`);
+    break;
   }
 
+  // No user list on the page: guess, as before.
   for (const candidate of name === null ? gmNames : [name]) {
     await page.fill('input[name="username"]', candidate);
     await submit();
-    try {
-      await page.waitForURL(/\/game\b/, { timeout: 15000 });
-      return candidate;
-    } catch {
-      if (!/\/join\b/.test(page.url())) await page.goto(`${url}/join`, { waitUntil: "networkidle", timeout: 60000 });
-    }
+    if (await reachedGame()) return candidate;
+    if (!/\/join\b/.test(page.url())) await open();
   }
   throw new Error(`joinAs: no user ${name ?? `(GM: ${gmNames.join(", ")})`} could join`);
 }

@@ -9,7 +9,13 @@
  * (the board closes in both flavors since 2026-10-03), and Alt+B brings it
  * back in the main workspace. Playwright resolves as in e2e-smoke.mjs.
  *
- *   npm run dev:detach
+ *   npm run dev:detach                                  (the system's world)
+ *   FOUNDRY_URL=http://<box>:30000 npm run dev:detach   (either flavor)
+ *
+ * Either flavor: it joins as the Gamemaster, reads which one is running, opens
+ * the board (Alt+B) when it is shut and, if the board has no row, adds a PC of
+ * its own ("Detach Probe PC") and deletes it at the end. It prints the probe
+ * farm's summary line and puts screenshots in MB_SHOTS when set.
  */
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync } from "node:fs";
@@ -23,21 +29,60 @@ const pwRoot = candidates.find((dir) => existsSync(join(dir, "node_modules", "pl
 if (!pwRoot) { console.error("playwright not found: set PLAYWRIGHT_DIR or npm install playwright"); process.exit(2); }
 const require = createRequire(join(pwRoot, "package.json"));
 const { chromium } = require("playwright");
-const URL = process.env.FOUNDRY_URL ?? "http://localhost:30000";
-const OUT = join(ROOT, "tools", "dev", "out");
+const URL = (process.env.FOUNDRY_URL ?? "http://localhost:30000").replace(/\/$/, "");
+const OUT = process.env.MB_SHOTS ?? join(ROOT, "tools", "dev", "out");
 mkdirSync(OUT, { recursive: true });
+const TIME_SCALE = Math.max(1, Number(process.env.MB_TIME_SCALE) || 1);
 let failures = 0;
-const check = (c, m) => { if (c) console.log("  ok    " + m); else { failures++; console.error("  FAIL  " + m); } };
+let total = 0;
+const check = (c, m) => { total++; if (c) console.log("  ok    " + m); else { failures++; console.log("  FAIL  " + m); } };
+const summary = () => console.log(`\n${failures ? "FAIL" : "PASS"} ${total - failures}/${total} checks on ${URL} (dev:detach)`);
 const browser = await chromium.launch({ headless: true });
+const WATCHDOG_MS = Math.round(300000 * TIME_SCALE);
+const watchdog = setTimeout(async () => {
+  check(false, `dev:detach exceeded ${WATCHDOG_MS}ms: treating as a hang`);
+  await browser.close().catch(() => {});
+  summary();
+  process.exit(1);
+}, WATCHDOG_MS);
+watchdog.unref();
+let page = null;
+let madePc = null;
 try {
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
-  const page = await ctx.newPage();
+  page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await submitJoin(page, URL, "The Director");
+  await submitJoin(page, URL, null, ["The Director", "Gamemaster", "Warden"]);
   await page.waitForFunction(() => globalThis.game?.ready === true, null, { timeout: 90000 });
   await page.waitForTimeout(1500);
-  await page.evaluate(() => { document.querySelectorAll("#notifications > li").forEach((e) => e.remove()); });
+  // Notifications, and every framed window but the board (a host system's
+  // welcome, the How To), would cover the board's buttons.
+  await page.evaluate(async () => {
+    document.querySelectorAll("#notifications > li").forEach((e) => e.remove());
+    for (const app of [...foundry.applications.instances.values()]) {
+      if (app.hasFrame && app.rendered && app.id !== "pd-scoreboard") await app.close({ animate: false }).catch(() => {});
+    }
+  });
+
+  // Which flavor, and a board with at least one row to open a sheet from.
+  const flavor = await page.evaluate(() => {
+    const mod = game.modules.get("penny-dreadful-module");
+    if (mod?.active) return { ns: mod.id, pcType: `${mod.id}.character` };
+    if (game.system.id === "penny-dreadful") return { ns: "penny-dreadful", pcType: "character" };
+    return null;
+  });
+  if (!flavor) throw new Error("neither the Penny Dreadful system nor the module is running in this world");
+  console.log(`  note  flavor: ${flavor.ns}`);
+  madePc = await page.evaluate(async ({ pcType }) => {
+    const onBoard = game.actors.some((a) => a.type === pcType && a.system.onBoard);
+    if (onBoard) return null;
+    const pc = await foundry.documents.Actor.create({ name: "Detach Probe PC", type: pcType, system: { onBoard: true } });
+    return pc.id;
+  }, flavor);
+  if (madePc) console.log("  note  added a PC of its own to the board");
+  if (!(await page.evaluate(() => !!foundry.applications.instances.get("pd-scoreboard")?.rendered))) await page.keyboard.press("Alt+KeyB");
+  await page.waitForSelector("#pd-scoreboard button.pd-name-btn", { timeout: 15000 });
 
   const controls = await page.evaluate(() => {
     const app = foundry.applications.instances.get("pd-scoreboard");
@@ -76,7 +121,7 @@ try {
   // Pick a bigger size from the popup: the board must ask its window to grow. Headless
   // Chromium reports the popup's own size as the screen, which caps any resize
   // at the current size, so the screen is enlarged and resizeTo recorded.
-  await page.evaluate(() => game.settings.set("penny-dreadful", "scoreboardScale", 1));
+  await page.evaluate((ns) => game.settings.set(ns, "scoreboardScale", 1), flavor.ns);
   await popup.waitForTimeout(800);
   await popup.evaluate(() => {
     for (const [k, v] of [["width", 3000], ["height", 2000], ["availWidth", 3000], ["availHeight", 2000]]) {
@@ -93,7 +138,7 @@ try {
   console.log("zoom:", JSON.stringify({ small, ...zoom }));
   const widest = Math.max(0, ...zoom.resizes.map(([w]) => w));
   check(widest > small, `popped-out board asks its window to grow when zoomed in (${Math.round(small)} -> ${widest})`);
-  await page.evaluate(() => game.settings.set("penny-dreadful", "scoreboardScale", 1));
+  await page.evaluate((ns) => game.settings.set(ns, "scoreboardScale", 1), flavor.ns);
   await popup.waitForTimeout(800);
 
   // Windows the board opens land in the board's window.
@@ -133,5 +178,16 @@ try {
   await page.screenshot({ path: `${OUT}/reattached.png` });
   check(errors.length === 0, `no page errors (${errors.length})`);
   for (const e of errors) console.log("   err:", e.slice(0, 200));
-} finally { await browser.close(); }
-console.log(failures ? `DETACH TEST FAILED (${failures})` : "Detach test passed.");
+} catch (err) {
+  const lines = String(err?.message ?? err).split("\n");
+  check(false, `the probe ran to the end without throwing: ${lines[0]}`);
+  // Playwright's call log (what it waited for, what was in the way) follows the first line.
+  for (const l of lines.slice(1, 12)) if (l.trim()) console.log(`        ${l.trim()}`);
+  if (page && !page.isClosed()) await page.screenshot({ path: join(OUT, "detach-threw.png") }).catch(() => {});
+} finally {
+  clearTimeout(watchdog);
+  if (madePc && page && !page.isClosed()) await page.evaluate((id) => game.actors.get(id)?.delete(), madePc).catch(() => {});
+  await browser.close().catch(() => {});
+}
+summary();
+process.exit(failures ? 1 : 0);

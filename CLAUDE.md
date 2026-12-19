@@ -46,8 +46,13 @@ with a one-line rule here.
   Foundry before `npm run build:packs`.
 - `npm run check` before every push: syntax, manifest, i18n and lint gates.
 - Tests: `npm run dev:smoke` (system, Director + a player), `dev:smoke-module`
-  (module in the `pd-module-host` world), `dev:detach` (pop-out round trip).
-  Playwright is borrowed from `../air-bladder`; see each script's header.
+  (module in the `pd-module-host` world), `dev:detach` (pop-out round trip,
+  either flavor). Playwright 1.61.1 is a dev dependency, pinned to the probe
+  farm's image; see each script's header.
+- The probe farm runs `dev:smoke-module` and `dev:detach` in a prepared Base
+  Knavery world (`penny-dreadful-probe`); `tools/dev/settle-world.mjs` settles
+  it. Off localhost the module smoke refuses any world not ending in `-probe`:
+  it deletes every mini-game actor and message where it runs.
 - Licensing is two regimes (`LICENSE.txt`): game text CC BY-SA 4.0, code MIT.
 - The odds journal (`tools/import/odds.mjs`) and the board's tooltips share
   `module/odds.js`; `npm run import:rules` regenerates both journals.
@@ -59,7 +64,8 @@ with a one-line rule here.
   0.1.0 lives in the private Gitea repo `fortunato/penny-dreadful-history`
   (never mirrored). Look there before changing something whose reason is not
   recorded.
-- `origin` is Gitea (`fortunato/penny-dreadful-foundryvtt`, private); it
+- `origin` is Gitea (`fortunato/penny-dreadful-foundryvtt`, public on the LAN,
+  as the probe farm needs); it
   push-mirrors to `penny-dreadful-foundryvtt` on GitHub, whose releases carry
   both flavors. The workstation has no GitHub push credentials, on purpose.
 - Releases: `RELEASE.md`. Never tag or release on GitHub. After every release

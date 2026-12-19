@@ -30,6 +30,7 @@
     "eslint-plugin-i18n-json": "^4.0.0",
     "eslint-plugin-import": "^2.26.0",
     "js-yaml": "^5.2.1",
-    "marked": "^18.0.9"
+    "marked": "^18.0.9",
+    "playwright": "1.61.1"
   }
 }

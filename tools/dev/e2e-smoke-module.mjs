@@ -1,18 +1,27 @@
 #!/usr/bin/env node
 /**
  * End-to-end smoke test for the MODULE flavor: Penny Dreadful as a mini game
- * inside an air-bladder host world, on the local Foundry (FOUNDRY_URL,
- * default http://localhost:30000; FOUNDRY_DATA names the data folder for the
- * module junction, default C:/Users/domin/foundry/data).
+ * inside a host system's world.
  *
- *   npm run dev:smoke-module
+ *   npm run dev:smoke-module                                  (this workstation)
+ *   FOUNDRY_URL=http://<box>:30000 npm run dev:smoke-module   (the probe farm)
  *
- * The script owns its own preconditions: it junctions this repo into
+ * On the local Foundry (FOUNDRY_URL unset or localhost; FOUNDRY_DATA names the
+ * data folder for the module junction, default C:/Users/domin/foundry/data)
+ * the script owns its own preconditions: it junctions this repo into
  * Data/modules/penny-dreadful-module if missing, shuts down whatever world is
  * running (via game.shutDown() as the GM), creates the host world
  * "pd-module-host" (system air-bladder) if missing, launches it, and enables
  * the module in it. At the end it launches penny-dreadful-dev again, so the
  * ordinary dev:smoke finds the world it expects.
+ *
+ * Anywhere else (a probe farm box, which serves a prepared world with Base
+ * Knavery as its host) it touches no server state: the world must already be
+ * up, and its id must end in "-probe". This smoke deletes every mini-game
+ * actor and message in the world it joins, so it refuses any other world.
+ * It leaves the module enabled for whatever runs next, prints the farm's
+ * summary line ("PASS n/m checks on <url> (dev:smoke-module)"), scales its
+ * watchdog by MB_TIME_SCALE and puts screenshots in MB_SHOTS when set.
  *
  * What it proves (the guest-manners contract): the actor sub-types register
  * namespaced beside the host's; the board does NOT open until the Director's
@@ -53,20 +62,26 @@ if (!pwRoot) {
 const require = createRequire(join(pwRoot, "package.json"));
 const { chromium } = require("playwright");
 
-const URL = process.env.FOUNDRY_URL ?? "http://localhost:30000";
+const URL = (process.env.FOUNDRY_URL ?? "http://localhost:30000").replace(/\/$/, "");
+// The workstation's own Foundry, where the script may set up its world.
+const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(URL);
 const DATA = process.env.FOUNDRY_DATA ?? "C:/Users/domin/foundry/data";
 const MODULE_ID = "penny-dreadful-module";
 const HOST_WORLD = "pd-module-host";
-const HOST_SYSTEM = "air-bladder";
+const LOCAL_HOST_SYSTEM = "air-bladder";
 const DEV_WORLD = "penny-dreadful-dev";
-const OUT = join(ROOT, "tools", "dev", "out");
+const isProbeWorld = (world) => world === HOST_WORLD || /-probe$/.test(world ?? "");
+const OUT = process.env.MB_SHOTS ?? join(ROOT, "tools", "dev", "out");
 mkdirSync(OUT, { recursive: true });
 const VIEWPORT = { width: 1600, height: 1000 };
+const TIME_SCALE = Math.max(1, Number(process.env.MB_TIME_SCALE) || 1);
 let failures = 0;
-const ok = (m) => console.log(`  ok    ${m}`);
-const fail = (m) => { failures++; console.error(`  FAIL  ${m}`); };
+let total = 0;
+const ok = (m) => { total++; console.log(`  ok    ${m}`); };
+const fail = (m) => { total++; failures++; console.log(`  FAIL  ${m}`); };
 const check = (cond, m) => (cond ? ok(m) : fail(m));
 const note = (m) => console.log(`  note  ${m}`);
+const summary = () => console.log(`\n${failures ? "FAIL" : "PASS"} ${total - failures}/${total} checks on ${URL} (dev:smoke-module)`);
 
 /* ------------------------------------------------- server-side plumbing */
 
@@ -123,11 +138,16 @@ function watchErrors(page, label) {
 async function dismissChrome(page) {
   const decline = page.getByRole("button", { name: /Decline Sharing/i });
   if (await decline.count()) await decline.first().click().catch(() => {});
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     try { for (const t of globalThis.game?.tours?.contents ?? []) if (t.status === "in-progress") t.exit(); } catch {}
     document.querySelectorAll(".tour-overlay, .tour.active").forEach((e) => e.remove());
     try { ui.notifications?.clear?.(); } catch {}
     document.querySelectorAll("#notifications > li").forEach((e) => e.remove());
+    // A host system's framed windows (Air Bladder's welcome, say) cover the
+    // board; ours (ids pd-*) stay, the checks read them.
+    for (const app of [...(globalThis.foundry?.applications?.instances?.values() ?? [])]) {
+      if (app.hasFrame && app.rendered && !String(app.id).startsWith("pd-")) await app.close({ animate: false }).catch(() => {});
+    }
   }).catch(() => {});
 }
 
@@ -152,21 +172,34 @@ const clickDialogButton = async (page, action) => {
 const browser = await chromium.launch({ headless: true });
 // 600s, not the system smoke's 360: this run launches two worlds and reloads
 // the client twice on top of the checks themselves.
-const watchdog = setTimeout(async () => { console.error("  FAIL  probe exceeded 600s"); await browser.close().catch(() => {}); process.exit(1); }, 600000);
+const WATCHDOG_MS = Math.round(600000 * TIME_SCALE);
+const watchdog = setTimeout(async () => {
+  fail(`dev:smoke-module exceeded ${WATCHDOG_MS}ms: treating as a hang`);
+  await browser.close().catch(() => {});
+  summary();
+  process.exit(1);
+}, WATCHDOG_MS);
 watchdog.unref();
 
 try {
   /* ------------------------------------------ stage 0: world and module */
   console.log("Stage 0: the host world");
 
-  const junction = join(DATA, "Data", "modules", MODULE_ID);
-  if (!existsSync(junction)) {
-    symlinkSync(ROOT, junction, "junction");
-    note(`junctioned ${junction} -> ${ROOT}`);
-  }
-
   let st = await status();
-  if (st.active && st.world !== HOST_WORLD) {
+  if (!LOCAL) {
+    // A farm box: the world is the box's, prepared and already up.
+    if (!st.active || !isProbeWorld(st.world)) {
+      throw new Error(`${URL} serves ${st.active ? `the world "${st.world}"` : "no world"}. This smoke deletes every mini-game actor and message `
+        + "in the world it joins, so away from the local Foundry it runs only in a world already up whose id ends in -probe");
+    }
+  } else {
+    const junction = join(DATA, "Data", "modules", MODULE_ID);
+    if (!existsSync(junction)) {
+      symlinkSync(ROOT, junction, "junction");
+      note(`junctioned ${junction} -> ${ROOT}`);
+    }
+  }
+  if (LOCAL && st.active && st.world !== HOST_WORLD) {
     // Whatever world is up, its first user is a GM with no password here.
     note(`shutting down the running world via its GM`);
     const ctx = await browser.newContext({ viewport: VIEWPORT });
@@ -183,8 +216,8 @@ try {
     await waitFor(async () => !(await status()).active, 60000, "the server to return to setup");
     st = await status();
   }
-  if (!st.active) {
-    const created = await setupPost("create", { action: "createWorld", id: HOST_WORLD, title: "PD Module Host", system: HOST_SYSTEM });
+  if (LOCAL && !st.active) {
+    const created = await setupPost("create", { action: "createWorld", id: HOST_WORLD, title: "PD Module Host", system: LOCAL_HOST_SYSTEM });
     if (created.json?.error && !/already exists/i.test(created.json.error)) {
       throw new Error(`createWorld failed: ${created.json.error}`);
     }
@@ -192,14 +225,15 @@ try {
     await setupPost("setup", { action: "launchWorld", world: HOST_WORLD });
     await waitFor(async () => (await status()).active, 90000, `${HOST_WORLD} to launch`);
   }
-  check((await status()).world === HOST_WORLD || (await status()).active, `the host world is up`);
+  const world = (await status()).world;
+  check(isProbeWorld(world), `the host world ${world} is up`);
 
   /* ------------------------------------------------ stage 1: GM joins */
   const gmCtx = await browser.newContext({ viewport: VIEWPORT });
   const gm = await gmCtx.newPage();
   const gmErrors = watchErrors(gm, "GM");
   const gmName = await joinAs(gm, null);
-  console.log(`\nStage 1: joined "${gmName}" in ${HOST_WORLD}`);
+  console.log(`\nStage 1: joined "${gmName}" in ${world}`);
 
   const enabled = await gm.evaluate((id) => game.modules.get(id)?.active === true, MODULE_ID);
   if (!enabled) {
@@ -277,7 +311,7 @@ try {
     packSize: game.packs.get(`${id}.rules`)?.index.size ?? 0,
     howToJournal: !!game.packs.get(`${id}.rules`)?.index.find((e) => e.name === "Scoreboard Instructions"),
   }), MODULE_ID);
-  check(s2.system === HOST_SYSTEM, `the host system is ${s2.system}`);
+  check(!!s2.system && s2.system !== "penny-dreadful" && (!LOCAL || s2.system === LOCAL_HOST_SYSTEM), `the host system is ${s2.system}`);
   check(s2.types.length === 2 && s2.models.length === 2, `both sub-types registered namespaced (${s2.types.join(", ")})`);
   check(s2.hostModels > 0, `the host's own data models survive the merge (${s2.hostModels} of them)`);
   check(s2.pcLabel === "Character (Penny Dreadful)", `the PC type label localizes (${s2.pcLabel})`);
@@ -342,13 +376,25 @@ try {
 
   // Guest manners (seventh review): the host's own type labels survive our
   // lang file, and the mini-game switch is reachable without a canvas.
-  const manners = await gm.evaluate((id) => ({
-    hostPc: game.i18n.localize("TYPES.Actor.character"),
-    hostNpc: game.i18n.localize("TYPES.Actor.npc"),
-    settingShown: game.settings.settings.get(`${id}.miniGameActive`)?.config === true,
-  }), MODULE_ID);
-  check(manners.hostPc === "Player Character" && manners.hostNpc === "Non-Player Character",
-    `the host's own actor type labels are untouched (${manners.hostPc} / ${manners.hostNpc})`);
+  // Each host type's label as shown, against the host's own English file.
+  const manners = await gm.evaluate(async (id) => {
+    const files = [];
+    for (const l of game.system.languages.filter((l) => l.lang === "en")) {
+      const path = l.path.startsWith("systems/") ? l.path : `systems/${game.system.id}/${l.path}`;
+      try { files.push(await (await fetch(path)).json()); } catch { /* unreadable: nothing to compare */ }
+    }
+    const labels = game.documentTypes.Actor.filter((t) => t !== "base" && !t.startsWith(id)).map((t) => {
+      const key = `TYPES.Actor.${t}`;
+      const own = files.map((f) => f[key] ?? foundry.utils.getProperty(f, key)).find((v) => typeof v === "string") ?? null;
+      return { type: t, shown: game.i18n.localize(key), own };
+    });
+    return { labels, settingShown: game.settings.settings.get(`${id}.miniGameActive`)?.config === true };
+  }, MODULE_ID);
+  const compared = manners.labels.filter((l) => l.own !== null);
+  if (compared.length) {
+    check(compared.every((l) => l.shown === l.own),
+      `the host's own actor type labels are untouched (${compared.map((l) => `${l.type}: ${l.shown}`).join(", ")})`);
+  } else note(`the host's English file names none of its actor types (${manners.labels.map((l) => l.type).join(", ")}); nothing to compare`);
   check(manners.settingShown, "the mini-game switch is in Configure Settings (the coin is dead without a canvas)");
 
   await gm.evaluate(async () => {
@@ -372,6 +418,7 @@ try {
 
   // The Director's ⋮ header menu, by real clicks: open it, click the entry.
   const menuEntries = async (page) => {
+    await dismissChrome(page);
     await page.click('#pd-scoreboard .header-control[data-action="toggleControls"]');
     await page.waitForSelector("#context-menu .context-item", { timeout: 5000 });
     return page.$$eval("#context-menu .context-item", (els) => els.map((e) => e.textContent.trim()));
@@ -586,7 +633,7 @@ try {
     `the Actors tab tags only the mini game's actors (${JSON.stringify(tags)})`);
 
   await gm.screenshot({ path: join(OUT, "module-board.png") });
-  note("screenshot: tools/dev/out/module-board.png");
+  note(`screenshot: ${join(OUT, "module-board.png")}`);
 
   /* -------------------------------- stage 6: the one-shot spares the host */
   console.log("\nStage 6: the one-shot reset is a guest");
@@ -662,6 +709,12 @@ try {
   }, [MODULE_ID, hostBaseline.actorId, npcId]);
   check(!s8.active && s8.hostActor && !s8.board, "disabled, the world loads and the host's actor is still there");
   check(s8.npcKept, "the mini game's leftover NPC is preserved, locked as invalid (core's behavior, the recorded caveat)");
+  // On again for whatever runs next in this world (on the farm, the next probe).
+  await gm.evaluate(async (id) => {
+    const cfg = { ...game.settings.get("core", "moduleConfiguration"), [id]: true };
+    await game.settings.set("core", "moduleConfiguration", cfg);
+  }, MODULE_ID);
+  note("the module is enabled again");
 
   /* ------------------------------------------------------------- errors */
   console.log("");
@@ -672,26 +725,30 @@ try {
   // Bob first: game.shutDown() pops a confirm while another user is
   // connected, and an unanswered dialog hangs the evaluate forever.
   await bobCtx.close().catch(() => {});
-  await gm.waitForTimeout(2000);
-  await gm.evaluate(() => { game.shutDown(); }).catch(() => {});
-  await gm.waitForTimeout(1500);
-  await gm.evaluate(() => {
-    document.querySelector('.application.dialog button[data-action="yes"]')?.click();
-  }).catch(() => {});
-  await waitFor(async () => !(await status()).active, 60000, "the host world to shut down").catch(() => {});
-  // The launch can race the teardown; ask again until the world is up.
-  let restored = false;
-  for (let i = 0; i < 4 && !restored; i++) {
-    await new Promise((r) => setTimeout(r, 3000));
-    await setupPost("setup", { action: "launchWorld", world: DEV_WORLD }).catch(() => {});
-    restored = await waitFor(async () => (await status()).active, 30000, "").catch(() => false);
+  // Only the local Foundry is ours to switch back; a farm box keeps its world.
+  if (LOCAL) {
+    await gm.waitForTimeout(2000);
+    await gm.evaluate(() => { game.shutDown(); }).catch(() => {});
+    await gm.waitForTimeout(1500);
+    await gm.evaluate(() => {
+      document.querySelector('.application.dialog button[data-action="yes"]')?.click();
+    }).catch(() => {});
+    await waitFor(async () => !(await status()).active, 60000, "the host world to shut down").catch(() => {});
+    // The launch can race the teardown; ask again until the world is up.
+    let restored = false;
+    for (let i = 0; i < 4 && !restored; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      await setupPost("setup", { action: "launchWorld", world: DEV_WORLD }).catch(() => {});
+      restored = await waitFor(async () => (await status()).active, 30000, "").catch(() => false);
+    }
+    note(restored ? `${DEV_WORLD} relaunched` : `relaunch ${DEV_WORLD} by hand`);
   }
-  note(restored ? `${DEV_WORLD} relaunched` : `relaunch ${DEV_WORLD} by hand`);
 } catch (err) {
   fail(`aborted: ${err.message}`);
 } finally {
+  clearTimeout(watchdog);
   await browser.close().catch(() => {});
 }
 
-console.log(`\n${failures ? `PROBE FAILED (${failures})` : "Probe passed."}`);
+summary();
 process.exit(failures ? 1 : 0);
