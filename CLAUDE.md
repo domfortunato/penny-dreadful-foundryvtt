@@ -12,7 +12,7 @@ with a one-line rule here.
 
 ## Versions and shape
 
-- Target `compatibility {minimum: "14.365", verified: "14.368"}`. No shims for
+- Target `compatibility {minimum: "14.365", verified: "14.371"}`. No shims for
   older cores. Node 24.
 - Plain ES modules, no bundler, no jQuery. Sheets and the scoreboard are
   ApplicationV2 + HandlebarsApplicationMixin; every part renders one root element.
