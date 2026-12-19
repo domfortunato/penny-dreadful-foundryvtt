@@ -41,23 +41,23 @@ export const startNewOneShot = async () => {
   // One whole sentence per key, so each count picks its own plural form and
   // the body says only what this reset will do: fresh characters only when
   // ensureCharacterFor will make them (auto-create on and, in the module,
-  // the mini game running: Alt+B opens the board while it is off), and in
+  // the mini-game running: Alt+B opens the board while it is off), and in
   // a host campaign that the host's things are left alone.
   const sentences = [
-    t(pluralKey(pcCount, { one: "PD.Dialog.OneShotPcsOne", other: "PD.Dialog.OneShotPcs" }), {
+    t(pluralKey(pcCount, { one: "PENNYDREADFUL.Dialog.OneShotPcsOne", other: "PENNYDREADFUL.Dialog.OneShotPcs" }), {
       characters: fmt.format(pcCount),
     }),
     t(IS_MODULE
-      ? pluralKey(messageCount, { one: "PD.Dialog.OneShotChatModuleOne", other: "PD.Dialog.OneShotChatModule" })
-      : pluralKey(messageCount, { one: "PD.Dialog.OneShotChatOne", other: "PD.Dialog.OneShotChat" }), {
+      ? pluralKey(messageCount, { one: "PENNYDREADFUL.Dialog.OneShotChatModuleOne", other: "PENNYDREADFUL.Dialog.OneShotChatModule" })
+      : pluralKey(messageCount, { one: "PENNYDREADFUL.Dialog.OneShotChatOne", other: "PENNYDREADFUL.Dialog.OneShotChat" }), {
       messages: fmt.format(messageCount),
     }),
-    t("PD.Dialog.OneShotNpcs"),
+    t("PENNYDREADFUL.Dialog.OneShotNpcs"),
   ];
-  if (game.settings.get(NS, "autoCreateCharacters") && miniGameActive()) sentences.push(t("PD.Dialog.OneShotRecreate"));
-  if (IS_MODULE) sentences.push(t("PD.Dialog.OneShotHostUntouched"));
+  if (game.settings.get(NS, "autoCreateCharacters") && miniGameActive()) sentences.push(t("PENNYDREADFUL.Dialog.OneShotRecreate"));
+  if (IS_MODULE) sentences.push(t("PENNYDREADFUL.Dialog.OneShotHostUntouched"));
   const confirmed = await foundry.applications.api.DialogV2.confirm({
-    window: { title: "PD.Dialog.OneShotTitle", icon: "fa-solid fa-clapperboard" },
+    window: { title: "PENNYDREADFUL.Dialog.OneShotTitle", icon: "fa-solid fa-clapperboard" },
     classes: ["penny-dreadful", "pd-dialog"],
     content: `<p>${sentences.join(" ")}</p>`,
     rejectClose: false,
@@ -90,33 +90,46 @@ export const startNewOneShot = async () => {
  * Management, permission dialogs). Same shape as Air Bladder's Warden.
  */
 export const relabelDirector = () => {
-  foundry.utils.setProperty(game.i18n.translations, "USER.RoleGamemaster", t("PD.Director"));
-  foundry.utils.setProperty(game.i18n.translations, "USER.RoleAssistant", t("PD.AssistantDirector"));
+  foundry.utils.setProperty(game.i18n.translations, "USER.RoleGamemaster", t("PENNYDREADFUL.Director"));
+  foundry.utils.setProperty(game.i18n.translations, "USER.RoleAssistant", t("PENNYDREADFUL.AssistantDirector"));
 };
 
 /**
  * Rename the default Gamemaster account to The Director, once. Only the
- * active GM writes. A `renamedFrom` flag marks the accounts this system
- * renamed, so a deliberately-named GM is never touched and a language switch
- * can re-apply the label. Idempotent: writes only when the names differ.
+ * active GM writes. Two flags mark an account this system renamed:
+ * `renamedFrom` (its name before) and `renamedTo` (the name written). The
+ * label is re-applied (a language switch) only while the account still bears
+ * the name written, so a GM renamed by hand afterwards keeps its name, and a
+ * deliberately-named GM is never touched. Idempotent: writes only when the
+ * names differ.
  */
 export const renameDirector = async () => {
   if (!game.user.isGM) return;
   if (game.users.activeGM && game.users.activeGM !== game.user) return;
-  const director = t("PD.Director");
+  const director = t("PENNYDREADFUL.Director");
   // Foundry enforces unique user names and rejects the update outright.
   const nameTaken = (name, self) => game.users.some((x) => x.id !== self.id && x.name === name);
 
   for (const u of game.users) {
     if (u.role !== CONST.USER_ROLES.GAMEMASTER) continue;
-    const previous = u.getFlag(NS, "renamedFrom");
-    const ours = previous !== undefined;
+    const from = u.getFlag(NS, "renamedFrom");
+    const to = u.getFlag(NS, "renamedTo");
     try {
-      if (!ours && !DEFAULT_GM_NAMES.includes(u.name.trim().toLowerCase())) continue;
+      if (from !== undefined && to === undefined) {
+        // Renamed before `renamedTo` existed: adopt it only if it still bears
+        // the label; any other name may be the GM's own choice.
+        if (u.name !== director) continue;
+        await u.setFlag(NS, "renamedTo", director);
+        continue;
+      }
+      if (from !== undefined && u.name !== to) continue; // renamed by hand since
+      if (from === undefined && !DEFAULT_GM_NAMES.includes(u.name.trim().toLowerCase())) continue;
       if (u.name === director || nameTaken(director, u)) continue;
-      const original = u.name;
-      await u.update({ name: director });
-      if (!ours) await u.setFlag(NS, "renamedFrom", original);
+      await u.update({
+        name: director,
+        [`flags.${NS}.renamedFrom`]: from ?? u.name,
+        [`flags.${NS}.renamedTo`]: director
+      });
     } catch (err) {
       warn(`could not rename user "${u.name}":`, err);
     }

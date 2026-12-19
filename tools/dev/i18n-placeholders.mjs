@@ -27,11 +27,16 @@ import { join, relative } from "node:path";
 // so the gate does not lean on how npm hoists ESLint's dependencies.
 const espree = createRequire(createRequire(import.meta.url).resolve("eslint"))("espree");
 
-const KEY = /^PD\.[A-Za-z0-9_.]+$/;
+const KEY = /^PENNYDREADFUL\.[A-Za-z0-9_.]+$/;
 const NOTIFY = new Set(["info", "warn", "error", "notify"]);
 
-/** The placeholders a localized string uses: "{name} has {n}" → ["name", "n"]. */
-export const placeholdersIn = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+/**
+ * The placeholders a localized string uses: "{name} has {n}" → ["name", "n"].
+ * Core's own pattern (client/helpers/localization.mjs, #formatTemplatePattern
+ * /{[^}]+}/g): whatever sits between the braces is the data key, so "{name }"
+ * asks for "name " and shows "undefined" when only `name` is passed.
+ */
+export const placeholdersIn = (text) => [...String(text).matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
 
 const walk = (node, visit) => {
   if (!node || typeof node.type !== "string") return;
@@ -82,6 +87,13 @@ const callData = (call) => {
   return undefined;
 };
 
+/** A string literal's value, or a template literal's with no `${}` in it; otherwise null. */
+const stringValue = (node) => {
+  if (node.type === "Literal" && typeof node.value === "string") return node.value;
+  if (node.type === "TemplateLiteral" && !node.expressions.length) return node.quasis[0].value.cooked;
+  return null;
+};
+
 const scanJs = (file, where, sites) => {
   const ast = espree.parse(readFileSync(file, "utf8"), { ecmaVersion: "latest", sourceType: "module", loc: true });
   const claimed = new Set();
@@ -94,21 +106,21 @@ const scanJs = (file, where, sites) => {
     const names = callData(node);
     if (names === undefined) return;
     walk(node.arguments[0], (lit) => {
-      if (lit.type === "Literal" && typeof lit.value === "string" && KEY.test(lit.value)) {
+      const value = stringValue(lit);
+      if (value !== null && KEY.test(value)) {
         claimed.add(lit);
-        add(lit.value, lit.loc.start.line, names);
+        add(value, lit.loc.start.line, names);
       }
     });
   });
   walk(ast, (lit) => {
-    if (lit.type === "Literal" && typeof lit.value === "string" && KEY.test(lit.value) && !claimed.has(lit)) {
-      add(lit.value, lit.loc.start.line, null);
-    }
+    const value = stringValue(lit);
+    if (value !== null && KEY.test(value) && !claimed.has(lit)) add(value, lit.loc.start.line, null);
   });
 };
 
-const LOCALIZE = /\blocalize\s+(['"])(PD\.[A-Za-z0-9_.]+)\1((?:\s+[A-Za-z_]\w*=(?:'[^']*'|"[^"]*"|[^\s})]+))*)/g;
-const ANY_KEY = /(['"])(PD\.[A-Za-z0-9_.]+)\1/g;
+const LOCALIZE = /\blocalize\s+(['"])(PENNYDREADFUL\.[A-Za-z0-9_.]+)\1((?:\s+[A-Za-z_]\w*=(?:'[^']*'|"[^"]*"|[^\s})]+))*)/g;
+const ANY_KEY = /(['"])(PENNYDREADFUL\.[A-Za-z0-9_.]+)\1/g;
 
 const scanTemplate = (file, where, sites) => {
   const text = readFileSync(file, "utf8");
@@ -129,7 +141,7 @@ const scanTemplate = (file, where, sites) => {
 };
 
 /**
- * Every use of every PD.* key in module/ and templates/:
+ * Every use of every PENNYDREADFUL.* key in module/ and templates/:
  * Map key → [{ where: "module/flip.js:28", names: ["name", "pennies"] | null }].
  */
 export const placeholderSites = (root) => {

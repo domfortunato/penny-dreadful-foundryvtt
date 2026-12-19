@@ -49,7 +49,7 @@
   "packs": [
     {
       "name": "rules",
-      "label": "PD.Pack.rules",
+      "label": "PENNYDREADFUL.Pack.rules",
       "type": "JournalEntry",
       "system": "penny-dreadful"
     }

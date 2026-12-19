@@ -1,5 +1,5 @@
 import { NS, canSetWorld, warn } from "./constants.js";
-import { boardActors } from "./actor.js";
+import { boardActors, isOurs } from "./actor.js";
 
 /** The row whose turn it is, as an actor id, or "". */
 export const getSpotlight = () => {
@@ -37,15 +37,19 @@ const advance = () => nextSpotlight().catch((err) => warn("could not move the sp
 /**
  * Auto-advance. Players cannot write world settings, so ONE designated GM
  * client moves the spotlight when it sees a flip resolve on the spotlit row,
- * or that row die, leave the board, or be deleted.
+ * or that row die, leave the board, or be deleted. An unlinked token's
+ * actor shares its base actor's id, so token copies are ignored: deleting a
+ * token must not move the spotlight off a row that is still there.
  */
+const isSpotlitRow = (actor) => isOurs(actor) && !actor.isToken && getSpotlight() === actor.id;
+
 export const registerSpotlightHooks = () => {
   Hooks.on("updateActor", (actor, changes, options) => {
-    if (!isSpotlightKeeper() || getSpotlight() !== actor.id) return;
+    if (!isSpotlitRow(actor) || !isSpotlightKeeper()) return;
     const sys = changes.system ?? {};
     if (options.pdFlip || sys.onBoard === false || sys.dead === true) advance();
   });
   Hooks.on("deleteActor", (actor) => {
-    if (isSpotlightKeeper() && getSpotlight() === actor.id) advance();
+    if (isSpotlitRow(actor) && isSpotlightKeeper()) advance();
   });
 };

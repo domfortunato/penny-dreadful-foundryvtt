@@ -8,7 +8,7 @@ const SCALE_MIN = 1;
 const SCALE_MAX = 2;
 const SCALE_STEP = 0.1;
 export const SCALE_DEFAULT = 1.1;
-import { boardGroups, ownerUserOf } from "./actor.js";
+import { boardGroups, isOurs, ownerUserOf } from "./actor.js";
 import { addPenny, addToBoard, issueChallenge, removeFromBoard, removePenny } from "./challenge.js";
 import { canFlipFor, flip, isFlipping } from "./flip.js";
 import { clearCoinsEverywhere, coinsHeld, diceModuleAvailable, toggleHoldCoins } from "./dice-hold.js";
@@ -42,7 +42,7 @@ export class PDScoreboard extends HandlebarsApplicationMixin(ApplicationV2) {
     classes: ["penny-dreadful", "pd-scoreboard"],
     tag: "div",
     window: {
-      title: "PD.Board.Title",
+      title: "PENNYDREADFUL.Board.Title",
       icon: "fa-solid fa-coins",
       frame: true,
       positioned: true,
@@ -92,7 +92,7 @@ export class PDScoreboard extends HandlebarsApplicationMixin(ApplicationV2) {
       controls.push({
         action: "toggleMiniGame",
         icon: on ? "fa-solid fa-power-off" : "fa-solid fa-play",
-        label: on ? "PD.Board.MiniGameEnd" : "PD.Board.MiniGameStart",
+        label: on ? "PENNYDREADFUL.Board.MiniGameEnd" : "PENNYDREADFUL.Board.MiniGameStart",
       });
     }
     return controls;
@@ -128,6 +128,30 @@ export class PDScoreboard extends HandlebarsApplicationMixin(ApplicationV2) {
     const next = Math.round(Math.clamp(value, SCALE_MIN, SCALE_MAX) * 10) / 10;
     if (next === PDScoreboard.scale) return;
     await game.settings.set(NS, "scoreboardScale", next);
+  }
+
+  /**
+   * Keep the keyboard where it was across a re-render. Core puts focus back
+   * only on an element with an id or a name; the board's buttons have
+   * neither, so after Enter on + focus fell to the page and the next Enter
+   * did nothing. A button is found again by its row, action and DL.
+   * @override
+   */
+  _preSyncPartState(partId, newElement, priorElement, state) {
+    super._preSyncPartState(partId, newElement, priorElement, state);
+    state.pdFocus = undefined;
+    const focused = priorElement.querySelector("[data-action]:focus");
+    if (state.focus || !focused) return;
+    let selector = `[data-action="${CSS.escape(focused.dataset.action)}"]`;
+    if (focused.dataset.ds) selector += `[data-ds="${CSS.escape(focused.dataset.ds)}"]`;
+    const actorId = focused.closest("[data-actor-id]")?.dataset.actorId;
+    state.pdFocus = actorId ? `[data-actor-id="${CSS.escape(actorId)}"] ${selector}` : selector;
+  }
+
+  /** @override */
+  _syncPartState(partId, newElement, priorElement, state) {
+    super._syncPartState(partId, newElement, priorElement, state);
+    if (state.pdFocus) newElement.querySelector(state.pdFocus)?.focus();
   }
 
   /**
@@ -173,11 +197,11 @@ export class PDScoreboard extends HandlebarsApplicationMixin(ApplicationV2) {
     // Two labelled sections: the PCs, then the NPCs beneath their divider.
     const rows = [];
     if (characters.length) {
-      rows.push({ section: true, id: "pcs", label: t("PD.Board.Pcs") });
+      rows.push({ section: true, id: "pcs", label: t("PENNYDREADFUL.Board.Pcs") });
       for (const actor of characters) rows.push(this.#row(actor, spotlightId));
     }
     if (npcs.length) {
-      rows.push({ section: true, id: "npcs", label: t("PD.Board.Npcs") });
+      rows.push({ section: true, id: "npcs", label: t("PENNYDREADFUL.Board.Npcs") });
       for (const actor of npcs) rows.push(this.#row(actor, spotlightId));
     }
     const scale = PDScoreboard.scale;
@@ -185,7 +209,7 @@ export class PDScoreboard extends HandlebarsApplicationMixin(ApplicationV2) {
       isDirector,
       // The module's one-shot reset touches only its own messages, and its
       // tooltip must not promise the host's chat log.
-      oneShotTooltip: IS_MODULE ? "PD.Board.NewOneShotModule" : "PD.Board.NewOneShot",
+      oneShotTooltip: IS_MODULE ? "PENNYDREADFUL.Board.NewOneShotModule" : "PENNYDREADFUL.Board.NewOneShot",
       // The spotlight is a world setting: its controls show only to a Director who may write it.
       canSpotlight: isDirector && canSetWorld(),
       // Only when Dice So Nice happens to be active; never required.
@@ -243,6 +267,7 @@ export class PDScoreboard extends HandlebarsApplicationMixin(ApplicationV2) {
         return {
           n,
           active: n === ds,
+          dead: sys.dead,
           impossible: n > sys.pennies,
           disabled: sys.dead || (n > sys.pennies && n !== ds),
           chance: percent(chanceOfSuccess(sys.pennies, n), game.i18n.lang),
@@ -351,7 +376,7 @@ export const openScoreboard = async () => {
 };
 
 /**
- * Is the mini game on? Module flavor only: the Director's world toggle that
+ * Is the mini-game on? Module flavor only: the Director's world toggle that
  * opens the board on every client and closes it everywhere when it ends. The
  * system flavor has no such setting — there the game is always on.
  */
@@ -365,7 +390,7 @@ export const miniGameActive = () => {
 };
 
 /**
- * Start or end the mini game (module flavor, a Director who may write world
+ * Start or end the mini-game (module flavor, a Director who may write world
  * settings). The entry in the board's ⋮ header menu starts and ends it (the
  * board opens with Alt+B at any time, canvas or not — the scene-control coin
  * is dead whenever the canvas is not ready); the coin can START it but never
@@ -382,11 +407,11 @@ export const setMiniGame = async (active) => {
   if (!IS_MODULE || !canSetWorld() || miniGameActive() === active) return false;
   if (!active) {
     const confirmed = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "PD.Dialog.EndMiniGameTitle", icon: "fa-solid fa-power-off" },
+      window: { title: "PENNYDREADFUL.Dialog.EndMiniGameTitle", icon: "fa-solid fa-power-off" },
       classes: ["penny-dreadful", "pd-dialog"],
-      content: `<p>${t("PD.Dialog.EndMiniGameBody")}</p>`,
-      yes: { label: "PD.Dialog.EndMiniGame", icon: "fa-solid fa-power-off" },
-      no: { label: "PD.Dialog.Cancel" },
+      content: `<p>${t("PENNYDREADFUL.Dialog.EndMiniGameBody")}</p>`,
+      yes: { label: "PENNYDREADFUL.Dialog.EndMiniGame", icon: "fa-solid fa-power-off" },
+      no: { label: "PENNYDREADFUL.Dialog.Cancel" },
       rejectClose: false,
       renderOptions: boardWindowOptions(),
     });
@@ -394,7 +419,7 @@ export const setMiniGame = async (active) => {
       // Enter, Escape and the dialog's X all cancel (by design), so a
       // Director can miss that nothing happened — say so (Dom thought he
       // had ended a game that was still running).
-      ui.notifications.info("PD.Notify.MiniGameStillRunning", { localize: true });
+      ui.notifications.info("PENNYDREADFUL.Notify.MiniGameStillRunning", { localize: true });
       return false;
     }
   }
@@ -449,10 +474,15 @@ export const boardWindowOptions = () => {
   return windowId ? { window: { windowId } } : {};
 };
 
-/** Everything the rows are made of: actors, their owners, who is online. */
+/**
+ * Everything the rows are made of: our actors, their owners, who is online.
+ * A host's own actors are none of the board's business.
+ */
 export const registerScoreboardHooks = () => {
-  const hooks = ["createActor", "updateActor", "deleteActor", "createUser", "updateUser", "deleteUser", "userConnected"];
-  for (const hook of hooks) Hooks.on(hook, () => rerenderScoreboard());
+  for (const hook of ["createActor", "updateActor", "deleteActor"]) {
+    Hooks.on(hook, (actor) => { if (isOurs(actor)) rerenderScoreboard(); });
+  }
+  for (const hook of ["createUser", "updateUser", "deleteUser", "userConnected"]) Hooks.on(hook, () => rerenderScoreboard());
 };
 
 /**
@@ -475,8 +505,8 @@ export const registerSceneControl = () => {
       order: Object.keys(tools).length,
       visible: true,
       button: true,
-      title: directorStarts() ? "PD.Controls.MiniGame"
-        : IS_MODULE ? "PD.Controls.ScoreboardModule" : "PD.Controls.Scoreboard",
+      title: directorStarts() ? "PENNYDREADFUL.Controls.MiniGame"
+        : IS_MODULE ? "PENNYDREADFUL.Controls.ScoreboardModule" : "PENNYDREADFUL.Controls.Scoreboard",
       // Decided at click time, from the REAL game state.
       onChange: () => {
         const opening = directorStarts() ? setMiniGame(true) : openScoreboard();

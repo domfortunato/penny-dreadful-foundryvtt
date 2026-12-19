@@ -24,275 +24,280 @@ module and the system alike (they share one strings file).
 
 ## 1. The Board Window
 
-#### `PD.Board.Title`
+#### `PENNYDREADFUL.Board.Title`
 Where: the board window's title bar. Everyone.
 Does: names the window. It is the game's name.
 Your text: Penny Dreadful
 
-#### `PD.Board.Pcs`
+#### `PENNYDREADFUL.Board.Pcs`
 Where: the divider above the player characters' rows. Everyone.
 Does: labels the PC section.
 Your text: PCs
 
-#### `PD.Board.Npcs`
+#### `PENNYDREADFUL.Board.Npcs`
 Where: the divider above the NPCs' rows. Everyone.
 Does: labels the NPC section.
 Your text: NPCs
 
-#### `PD.Board.Empty`
+#### `PENNYDREADFUL.Board.Empty`
 Where: inside the board when no one has a row yet. Everyone.
 Does: explains why the board is blank.
 Your text: No one is on the board yet.
 
-#### `PD.Board.Zoom`
+#### `PENNYDREADFUL.Board.Zoom`
 Where: hover text and screen-reader label of the size dropdown (100% to 200%). Everyone.
 Does: names the control that makes the board bigger or smaller.
 Your text: Board size
 
 ## 2. The Board's Toolbar (hover text on the icons)
 
-#### `PD.Board.Rules`
+#### `PENNYDREADFUL.Board.Rules`
 Where: the book icon. Everyone.
 Does: opens the rules journal.
 Your text: Read the rules
 
-#### `PD.Board.Odds`
+#### `PENNYDREADFUL.Board.Odds`
 Where: the % icon. Everyone.
 Does: opens the table of odds for every hand against every DL.
 Your text: Odds of success
 
-#### `PD.Board.HowTo`
+#### `PENNYDREADFUL.Board.HowTo`
 Where: the ? icon. Everyone.
 Does: opens the How To window.
 Your text: How to play at this table
 
-#### `PD.Board.HoldCoins`
+#### `PENNYDREADFUL.Board.HoldCoins`
 Where: the thumbtack, while it is OFF. Director only, and only with Dice So Nice active.
 Does: turning it on keeps each flip's 3D coins on every screen until the Director clears them.
 Your text: Hold each flip's coins on every screen until you clear them
 
-#### `PD.Board.HoldCoinsOn`
+#### `PENNYDREADFUL.Board.HoldCoinsOn`
 Where: the thumbtack, while it is ON.
 Does: says coins are being held on every screen, and that clicking again stops it.
 Your text: Coins are being held on every screen; press again to stop
 
-#### `PD.Board.ClearCoins`
+#### `PENNYDREADFUL.Board.ClearCoins`
 Where: the broom, shown while coins are held. Director only, Dice So Nice only.
 Does: sweeps the held coins off every screen.
 Your text: Clear the coins from every screen
 
-#### `PD.Board.Next`
+#### `PENNYDREADFUL.Board.Next`
 Where: the skip-forward icon. Director only.
 Does: moves the spotlight (the gold star) to the next row.
 Your text: Spotlight the next row
 
-#### `PD.Board.AddCharacter`
+#### `PENNYDREADFUL.Board.AddCharacter`
 Where: the person-plus icon. Director only.
 Does: opens a dialog to put a PC on the board, either one already in the Actors tab or a new one by name.
 Your text: Add a PC to the board
 
-#### `PD.Board.AddNpc`
+#### `PENNYDREADFUL.Board.AddNpc`
 Where: the stranger (trench coat) icon. Director only.
 Does: the same, for an NPC.
 Your text: Add an NPC to the board
 
-#### `PD.Board.NewOneShot` (System only)
+#### `PENNYDREADFUL.Board.NewOneShot` (System only)
 Where: the clapperboard. Director only.
 Does: resets the world for a new one-shot: deletes every PC, clears the WHOLE chat log, takes NPCs off the board (keeping them), and makes fresh PCs for connected players. It asks first.
 Your text: Start a new one-shot (deletes every PC and clears the chat log)
 
-#### `PD.Board.NewOneShotModule` (Module only)
+#### `PENNYDREADFUL.Board.NewOneShotModule` (Module only)
 Where: the clapperboard. Director only.
-Does: the same, but in the module it deletes only the mini game's own chat messages, never the host campaign's.
+Does: the same, but in the module it deletes only the mini-game's own chat messages, never the host campaign's.
 Your text: Start a new one-shot (deletes every PC and the mini-game's own chat messages)
 
 ## 3. The Board's Header Menu (⋮) (Module only, Director only)
 
-#### `PD.Board.MiniGameStart`
-Where: a menu entry, shown while the mini game is off.
-Does: starts the mini game, which opens the board on every player's screen.
+#### `PENNYDREADFUL.Board.MiniGameStart`
+Where: a menu entry, shown while the mini-game is off.
+Does: starts the mini-game, which opens the board on every player's screen.
 Your text: Start the Penny Dreadful Mini-Game
 
-#### `PD.Board.MiniGameEnd`
-Where: a menu entry, shown while the mini game runs.
+#### `PENNYDREADFUL.Board.MiniGameEnd`
+Where: a menu entry, shown while the mini-game runs.
 Does: ends it, closing the board on every screen. It asks first.
 Your text: End the Penny Dreadful Mini-Game
 
 ## 4. A Row on the Board
 
-#### `PD.Board.Edit`
+#### `PENNYDREADFUL.Board.Edit`
 Where: hover text on a character's name. Only the Director, and a player on their own PC, see it.
 Does: clicking the name opens the character to rename it (and, for the Director, choose its player).
 Your text: Edit
 
-#### `PD.Board.PlayerOnline`
+#### `PENNYDREADFUL.Board.PlayerOnline`
 Where: hover text on the small player-name line under a PC's name.
 Does: says the player `{name}` is connected right now.
 Must keep: `{name}` (the player's account name)
 Your text: {name} (Online)
 
-#### `PD.Board.PlayerOffline`
+#### `PENNYDREADFUL.Board.PlayerOffline`
 Where: the same line, when that player is not connected.
 Does: says `{name}` is offline.
 Must keep: `{name}`
 Your text: {name} (Offline)
 
-#### `PD.Board.Penny`
+#### `PENNYDREADFUL.Board.Penny`
 Where: hover text on each penny slot in a row.
 Does: numbers the slot (the 1st penny, the 2nd…).
 Must keep: `{n}` (the slot's number)
 Your text: Penny {n}
 
-#### `PD.Board.Dead`
+#### `PENNYDREADFUL.Board.Dead`
 Where: hover text on the skull of a dead character's row.
 Does: says the character is dead.
 Your text: Dead
 
-#### `PD.Board.Challenge`
+#### `PENNYDREADFUL.Board.Challenge`
 Where: hover text on a DL number button (1 to 5) on a row. Director only.
 Does: clicking asks that row to flip against this DL; it also shows the chance of success.
 Must keep: `{ds}` (1 to 5) and `{chance}` (a percentage, like 62.3%)
 Your text: Ask for a flip at DL {ds} ({chance} chance of success)
 
-#### `PD.Board.ChallengeImpossible`
+#### `PENNYDREADFUL.Board.ChallengeDead`
+Where: hover text on every DL button of a dead row, all greyed out. Director only.
+Does: says why none can be clicked: the dead don't flip.
+Your text: Dead: no flip can be asked
+
+#### `PENNYDREADFUL.Board.ChallengeImpossible`
 Where: hover text on a greyed-out DL button. Director only.
 Does: explains the DL can't be asked, because it is higher than the pennies the row holds.
 Must keep: `{ds}`
 Your text: DL {ds} is out of reach with the pennies this row holds
 
-#### `PD.Board.ClearChallenge`
+#### `PENNYDREADFUL.Board.ClearChallenge`
 Where: hover text on the DL button that is currently asked. Director only.
 Does: clicking it again withdraws the ask.
 Must keep: `{ds}`
 Your text: Withdraw the DL {ds} challenge
 
-#### `PD.Board.Flip`
+#### `PENNYDREADFUL.Board.Flip`
 Where: the Flip button, on the row and on the chat card. The row's player and the Director.
 Does: flips all the row's pennies against the asked DL.
 Must keep: `{ds}`
 Your text: Flip vs DL {ds}
 
-#### `PD.Board.Flipping`
+#### `PENNYDREADFUL.Board.Flipping`
 Where: replaces the Flip button while the coins are in the air.
 Does: says a flip is in progress.
 Your text: Flipping
 
-#### `PD.Board.Pending`
+#### `PENNYDREADFUL.Board.Pending`
 Where: a short label on a row with an ask waiting, seen by those who can't flip it.
 Does: shows which DL was asked.
 Must keep: `{ds}`
 Your text: DL {ds}
 
-#### `PD.Board.PendingHint`
+#### `PENNYDREADFUL.Board.PendingHint`
 Where: hover text on that label.
 Does: says the row is waiting to flip, with its chance of success.
 Must keep: `{chance}`
 Your text: Waiting for the flip ({chance} chance of success)
 
-#### `PD.Board.RemovePenny`
+#### `PENNYDREADFUL.Board.RemovePenny`
 Where: hover text on the − button. Director only.
 Does: takes one penny away. On a dead row it brings the character back to life first.
 Your text: Remove a penny (revives a dead character)
 
-#### `PD.Board.AddPenny`
+#### `PENNYDREADFUL.Board.AddPenny`
 Where: hover text on the + button. Director only.
 Does: adds one penny.
 Your text: Add a penny
 
-#### `PD.Board.RemoveCharacter`
+#### `PENNYDREADFUL.Board.RemoveCharacter`
 Where: hover text on the slashed-person button on a PC's row. Director only.
 Does: takes the PC off the board. Nothing is deleted; it stays in the Actors tab.
 Your text: Take this PC off the board (nothing is deleted)
 
-#### `PD.Board.RemoveNpc`
+#### `PENNYDREADFUL.Board.RemoveNpc`
 Where: the same button on an NPC's row.
 Does: the same, for an NPC.
 Your text: Take this NPC off the board (nothing is deleted)
 
-#### `PD.Board.Spotlight`
+#### `PENNYDREADFUL.Board.Spotlight`
 Where: hover text on a row's hollow star. Director only.
 Does: puts this row in the spotlight (marks whose turn it is).
 Your text: Spotlight this row
 
-#### `PD.Board.SpotlightNow`
+#### `PENNYDREADFUL.Board.SpotlightNow`
 Where: hover text on the gold star of the row in the spotlight.
 Does: says this row is in the spotlight now.
 Your text: In the spotlight
 
 ## 5. The Chat Card That Asks for a Flip
 
-#### `PD.Chat.RequestTitle`
+#### `PENNYDREADFUL.Chat.RequestTitle`
 Where: the card's heading, posted when the Director clicks a DL.
 Does: says the Director asks `{name}` to flip against DL `{ds}`.
 Must keep: `{name}` (the character) and `{ds}`
 Your text: The Director asks {name} to flip against DL {ds}
 
-#### `PD.Chat.RequestWaiting`
+#### `PENNYDREADFUL.Chat.RequestWaiting`
 Where: on the card, for everyone except the player who flips (and the Director).
 Does: says the ask is waiting for `{name}` to flip.
 Must keep: `{name}` (the PLAYER's account name)
 Your text: Waiting for {name} to flip
 
-#### `PD.Chat.RequestWaitingDirector`
+#### `PENNYDREADFUL.Chat.RequestWaitingDirector`
 Where: the same, on an NPC's ask (only the Director flips NPCs).
 Does: says it is waiting for the Director to flip.
 Your text: Waiting for the Director to flip
 
-#### `PD.Chat.RequestFlipped`
+#### `PENNYDREADFUL.Chat.RequestFlipped`
 Where: on the card once the flip is done.
 Does: says `{name}` has flipped.
 Must keep: `{name}` (the character)
 Your text: {name} flipped
 
-#### `PD.Chat.RequestWithdrawn`
+#### `PENNYDREADFUL.Chat.RequestWithdrawn`
 Where: on the card when the Director clicked the DL again to cancel.
 Does: says the Director withdrew the ask.
 Your text: Withdrawn by the Director
 
-#### `PD.Chat.RequestEnded`
+#### `PENNYDREADFUL.Chat.RequestEnded`
 Where: on the card when the row died, left the board or was deleted before flipping.
 Does: says the ask no longer stands.
 Your text: No longer pending
 
 ## 6. The Chat Card With the Flip's Result
 
-#### `PD.Chat.FlavorOne` and `PD.Chat.Flavor`
+#### `PENNYDREADFUL.Chat.FlavorOne` and `PENNYDREADFUL.Chat.Flavor`
 Where: the result card's heading.
 Does: says `{name}` flips `{n}` penny/pennies against DL `{ds}`. Write the 1-penny version, then the version for any other number.
 Must keep: `{name}`, `{n}`, `{ds}`
 Your text (1 penny): {name} flips {n} penny against DL {ds}
 Your text (other numbers): {name} flips {n} pennies against DL {ds}
 
-#### `PD.Chat.HeadsOne` and `PD.Chat.Heads`
+#### `PENNYDREADFUL.Chat.HeadsOne` and `PENNYDREADFUL.Chat.Heads`
 Where: the line under the coins.
 Does: counts the heads against the DL.
 Must keep: `{heads}` and `{ds}`
 Your text (1 head): {heads} head against DL {ds}
 Your text (other numbers): {heads} heads against DL {ds}
 
-#### `PD.Chat.HeadsLabel`
+#### `PENNYDREADFUL.Chat.HeadsLabel`
 Where: hover text on a coin that landed heads.
 Your text: Heads
 
-#### `PD.Chat.TailsLabel`
+#### `PENNYDREADFUL.Chat.TailsLabel`
 Where: hover text on a coin that landed tails.
 Your text: Tails
 
-#### `PD.Chat.Success`
+#### `PENNYDREADFUL.Chat.Success`
 Where: the green badge on a successful flip.
 Your text: Success
 
-#### `PD.Chat.Failure`
+#### `PENNYDREADFUL.Chat.Failure`
 Where: the badge on a failed flip.
 Your text: Failure!
 
-#### `PD.Chat.FailDetail`
+#### `PENNYDREADFUL.Chat.FailDetail`
 Where: the line under a failure.
 Does: says doom comes closer and how many pennies `{name}` holds now.
 Must keep: `{name}` and `{pennies}`
 Your text: Doom comes closer: {name} now holds {pennies} pennies.
 
-#### `PD.Chat.DeathDetail`
+#### `PENNYDREADFUL.Chat.DeathDetail`
 Where: the line under a failure with a full hand.
 Does: says this is the end for `{name}`, who held `{pennies}` pennies.
 Must keep: `{pennies}` and `{name}`
@@ -302,75 +307,75 @@ Your text: With {pennies} pennies, this is the end for {name}.
 
 ### Adding a PC or NPC (the person-plus and stranger buttons)
 
-#### `PD.Dialog.AddCharacterTitle`
+#### `PENNYDREADFUL.Dialog.AddCharacterTitle`
 Where: the window title when adding a PC.
 Your text: Add a PC to the board
 
-#### `PD.Dialog.AddNpcTitle`
+#### `PENNYDREADFUL.Dialog.AddNpcTitle`
 Where: the window title when adding an NPC.
 Your text: Add an NPC to the board
 
-#### `PD.Dialog.AddCharacterPick`
+#### `PENNYDREADFUL.Dialog.AddCharacterPick`
 Where: the label of the dropdown of PCs that are off the board.
 Your text: Existing PC
 
-#### `PD.Dialog.AddNpcPick`
+#### `PENNYDREADFUL.Dialog.AddNpcPick`
 Where: the same, for NPCs.
 Your text: Existing NPC
 
-#### `PD.Dialog.AddCharacterNone`
+#### `PENNYDREADFUL.Dialog.AddCharacterNone`
 Where: shown instead of the dropdown when no PC is off the board.
 Does: says so, and that typing a name creates a new one.
 Your text: No PCs are waiting off the board. Type a name to create one.
 
-#### `PD.Dialog.AddNpcNone`
+#### `PENNYDREADFUL.Dialog.AddNpcNone`
 Where: the same, for NPCs.
 Your text: No NPC actors are waiting off the board. Type a name to create one.
 
-#### `PD.Dialog.AddCharacterNew`
+#### `PENNYDREADFUL.Dialog.AddCharacterNew`
 Where: the label in front of the name box, for making a new PC.
 Does: offers to create a new PC with the name typed.
 Your text: Or create a new PC named
 
-#### `PD.Dialog.AddNpcNew`
+#### `PENNYDREADFUL.Dialog.AddNpcNew`
 Where: the same, for a new NPC.
 Your text: Or create a new NPC named
 
-#### `PD.Dialog.AddPlaceholder`
+#### `PENNYDREADFUL.Dialog.AddPlaceholder`
 Where: the grey hint inside the empty name box.
 Your text: Name
 
-#### `PD.Dialog.AddCandidate`
+#### `PENNYDREADFUL.Dialog.AddCandidate`
 Where: how an off-board PC is listed in the dropdown when it has a player.
 Does: shows the character's name with its player's name.
 Must keep: `{name}` (the character) and `{player}`
 Your text: {name} ({player})
 
-#### `PD.Dialog.Add`
+#### `PENNYDREADFUL.Dialog.Add`
 Where: the dialog's confirm button.
 Your text: Add
 
-#### `PD.Dialog.Cancel`
+#### `PENNYDREADFUL.Dialog.Cancel`
 Where: the Cancel button of this and every other dialog.
 Your text: Cancel
 
 ### Taking a Row Off the Board (the slashed-person button)
 
-#### `PD.Dialog.RemovePcTitle`
+#### `PENNYDREADFUL.Dialog.RemovePcTitle`
 Where: the confirm's title, for a PC. It should read as a question.
 Your text: Remove PC from board?
 
-#### `PD.Dialog.RemoveNpcTitle`
+#### `PENNYDREADFUL.Dialog.RemoveNpcTitle`
 Where: the same, for an NPC.
 Your text: Remove NPC from board?
 
-#### `PD.Dialog.RemoveBody`
+#### `PENNYDREADFUL.Dialog.RemoveBody`
 Where: the confirm's message.
 Does: says (in the future tense) `{name}` will leave the board; nothing is deleted; it stays in the Actors tab and can be added back.
 Must keep: `{name}`
 Your text: {name} will leave the board. Nothing is deleted: the actor stays in the Actors tab and can be added back later.
 
-#### `PD.Dialog.Remove`
+#### `PENNYDREADFUL.Dialog.Remove`
 Where: the confirm button.
 Your text: Remove
 
@@ -378,218 +383,218 @@ Your text: Remove
 
 The message is built from the sentences below that apply, in this order.
 
-#### `PD.Dialog.OneShotTitle`
+#### `PENNYDREADFUL.Dialog.OneShotTitle`
 Where: the confirm's title. A question.
 Your text: Start a new one-shot?
 
-#### `PD.Dialog.OneShotPcsOne` and `PD.Dialog.OneShotPcs`
+#### `PENNYDREADFUL.Dialog.OneShotPcsOne` and `PENNYDREADFUL.Dialog.OneShotPcs`
 Does: says how many PCs will be deleted.
 Must keep: `{characters}` (the count)
 Your text (1 PC): {characters} PC is deleted.
 Your text (other numbers): {characters} PCs are deleted.
 
-#### `PD.Dialog.OneShotChatOne` and `PD.Dialog.OneShotChat` (System only)
+#### `PENNYDREADFUL.Dialog.OneShotChatOne` and `PENNYDREADFUL.Dialog.OneShotChat` (System only)
 Does: says the whole chat log will be cleared, and how many messages.
 Must keep: `{messages}`
 Your text (1 message): The chat log is cleared ({messages} message).
 Your text (other numbers): The chat log is cleared ({messages} messages).
 
-#### `PD.Dialog.OneShotChatModuleOne` and `PD.Dialog.OneShotChatModule` (Module only)
-Does: says only the mini game's own chat messages will be cleared, and how many.
+#### `PENNYDREADFUL.Dialog.OneShotChatModuleOne` and `PENNYDREADFUL.Dialog.OneShotChatModule` (Module only)
+Does: says only the mini-game's own chat messages will be cleared, and how many.
 Must keep: `{messages}`
 Your text (1 message): The mini-game's own chat is cleared ({messages} message).
 Your text (other numbers): The mini-game's own chat is cleared ({messages} messages).
 
-#### `PD.Dialog.OneShotNpcs`
+#### `PENNYDREADFUL.Dialog.OneShotNpcs`
 Does: says NPCs will leave the board but are kept.
 Your text: NPCs leave the board but are kept.
 
-#### `PD.Dialog.OneShotRecreate`
+#### `PENNYDREADFUL.Dialog.OneShotRecreate`
 Does: says each connected player will get a fresh PC. (Shown only when automatic PCs are on.)
 Your text: A fresh character is created for each connected player.
 
-#### `PD.Dialog.OneShotHostUntouched` (Module only)
+#### `PENNYDREADFUL.Dialog.OneShotHostUntouched` (Module only)
 Does: reassures that the host campaign's actors and chat are left alone.
 Your text: The host campaign's actors and chat are untouched.
 
 ### Ending the Mini Game (Module only)
 
-#### `PD.Dialog.EndMiniGameTitle`
+#### `PENNYDREADFUL.Dialog.EndMiniGameTitle`
 Where: the confirm's title. A question.
 Your text: End the mini-game for everyone?
 
-#### `PD.Dialog.EndMiniGameBody`
+#### `PENNYDREADFUL.Dialog.EndMiniGameBody`
 Does: says every player's board will close; nothing is deleted; starting again brings the board back as it was.
 Your text: Every player's Penny Dreadful board will close. Nothing is deleted: the rows, pennies and chat cards stay, and starting the mini-game again brings the board back as it was.
 
-#### `PD.Dialog.EndMiniGame`
+#### `PENNYDREADFUL.Dialog.EndMiniGame`
 Where: the confirm button.
 Your text: End
 
 ## 8. Notices (pop-ups at the top of the screen)
 
-#### `PD.Notify.CharacterCreated`
+#### `PENNYDREADFUL.Notify.CharacterCreated`
 Who: the Director, when a PC was made automatically for a player.
 Must keep: `{player}`
 Your text: Created a character for {player}.
 
-#### `PD.Notify.Dead`
+#### `PENNYDREADFUL.Notify.Dead`
 Who: whoever tries to ask for, or make, a flip for a dead character.
 Must keep: `{name}`
 Your text: {name} is dead.
 
-#### `PD.Notify.DsOverPennies`
+#### `PENNYDREADFUL.Notify.DsOverPennies`
 Who: the Director, on asking a DL higher than the row's pennies.
 Must keep: `{name}` and `{ds}`
 Your text: {name} cannot meet DL {ds} with the pennies they hold.
 
-#### `PD.Notify.NoChallenge`
+#### `PENNYDREADFUL.Notify.NoChallenge`
 Who: someone who tries to flip when no flip was asked.
 Must keep: `{name}`
 Your text: The Director has not asked {name} for a flip.
 
-#### `PD.Notify.NotOwner`
+#### `PENNYDREADFUL.Notify.NotOwner`
 Who: someone who tries to flip a row that isn't theirs.
 Does: says only that character's player or the Director can flip.
 Must keep: `{name}`
 Your text: Only the player of {name} or the Director can flip.
 
-#### `PD.Notify.AlreadyResolved`
+#### `PENNYDREADFUL.Notify.AlreadyResolved`
 Who: someone whose flip arrived after the ask was already answered (two people clicked at once).
 Must keep: `{name}`
 Your text: The flip for {name} was already resolved.
 
-#### `PD.Notify.FlipNotRecorded`
+#### `PENNYDREADFUL.Notify.FlipNotRecorded`
 Who: a player, when the flip reached chat but the board could not record it (a rare connection hiccup).
 Does: tells them to ask the Director to check the pennies.
 Must keep: `{name}`
 Your text: The flip for {name} is in chat but was not recorded on the board. Ask the Director to check the pennies.
 
-#### `PD.Notify.FlipNotRecordedDirector`
+#### `PENNYDREADFUL.Notify.FlipNotRecordedDirector`
 Who: the Director, in the same case.
 Does: tells the Director to check the pennies.
 Must keep: `{name}`
 Your text: The flip for {name} is in chat but was not recorded on the board. Check the pennies.
 
-#### `PD.Notify.JournalMissing`
+#### `PENNYDREADFUL.Notify.JournalMissing`
 Who: anyone, if the rules or odds journal is missing from the compendium.
 Must keep: `{name}` (the journal's name)
 Your text: "{name}" could not be found in the compendium.
 
-#### `PD.Notify.MiniGameStillRunning` (Module only)
+#### `PENNYDREADFUL.Notify.MiniGameStillRunning` (Module only)
 Who: the Director, after cancelling End.
 Does: confirms the game is still running.
 Your text: The Penny Dreadful mini-game is still running.
 
-#### `PD.Notify.ModuleInSystemWorld` (Module only)
-Who: the GM, if the module is enabled in a world that already runs the Penny Dreadful system.
+#### `PENNYDREADFUL.Notify.ModuleInSystemWorld` (Module only)
+Who: the GM, if the module is enabled in a world that already runs the Penny Dreadful system. Shown again to anyone who tries to create one of the module's two actor types there; the module refuses.
 Does: says the module stays off there because the system already plays the game, and to disable it in Manage Modules.
 Your text: Penny Dreadful Mini-Game stays off in this world: the Penny Dreadful system already plays the game here. Disable the module in Manage Modules.
 
 ## 9. Settings (Configure Settings → Penny Dreadful)
 
-#### `PD.Settings.AutoCreate.label`
+#### `PENNYDREADFUL.Settings.AutoCreate.label`
 Does: names the switch for making PCs for players automatically.
 Your text: Create a character for each player
 
-#### `PD.Settings.AutoCreate.hint` (System only)
+#### `PENNYDREADFUL.Settings.AutoCreate.hint` (System only)
 Does: explains: when a player connects without a character, one named after them is made and put on the board.
 Your text: When a player connects without a character, create one named after them and put it on the scoreboard.
 
-#### `PD.Settings.AutoCreate.hintModule` (Module only)
-Does: explains: while the mini game runs, each player without a PC gets one named after them, on the board.
+#### `PENNYDREADFUL.Settings.AutoCreate.hintModule` (Module only)
+Does: explains: while the mini-game runs, each player without a PC gets one named after them, on the board.
 Your text: While the Penny Dreadful mini-game is running, give each player without a PC one named after them, on the board.
 
-#### `PD.Settings.MiniGame.label` (Module only)
-Does: names the switch that starts and ends the mini game.
+#### `PENNYDREADFUL.Settings.MiniGame.label` (Module only)
+Does: names the switch that starts and ends the mini-game.
 Your text: Penny Dreadful Mini-Game Running
 
-#### `PD.Settings.MiniGame.hint` (Module only)
+#### `PENNYDREADFUL.Settings.MiniGame.hint` (Module only)
 Does: explains: on opens the board on every screen, off closes it everywhere; it's the same switch as Start/End in the board's ⋮ menu; the coins can start the game but never end it.
 Your text: On opens the Penny Dreadful board on every screen; off closes it everywhere. The same switch as the Start/End entry in the board's header menu (⋮); the coin in the Token controls can start the game but never ends it.
 
-#### `PD.Settings.NpcMaxPennies.label`
+#### `PENNYDREADFUL.Settings.NpcMaxPennies.label`
 Does: names the setting for the most pennies an NPC can hold.
 Your text: NPC Penny Limit
 
-#### `PD.Settings.NpcMaxPennies.hint`
+#### `PENNYDREADFUL.Settings.NpcMaxPennies.hint`
 Does: explains: 5 to 10, applies to every NPC, and a failure while holding that many is the end of the NPC.
 Your text: The most pennies an NPC can hold, from 5 to 10. It applies to every NPC, and a failure while holding this many is the end of that NPC.
 
-#### `PD.Settings.ShowHowTo.label`
+#### `PENNYDREADFUL.Settings.ShowHowTo.label`
 Does: names the per-person switch to show the How To at every startup.
 Your text: Show the How To at Every Startup
 
-#### `PD.Settings.ShowHowTo.hint`
+#### `PENNYDREADFUL.Settings.ShowHowTo.hint`
 Does: explains: the How To opens by itself the first time you join; tick this (or "Show this next time" in its window) to see it every time; the board's ? button opens it any time.
 Your text: The Penny Dreadful How To opens by itself the first time you join. Tick this (or "Show this next time" in its window) to see it every time; the board's ? button opens it whenever you like.
 
-#### `PD.Keybind.Scoreboard`
+#### `PENNYDREADFUL.Keybind.Scoreboard`
 Where: Configure Controls, the name of the Alt+B shortcut.
 Does: opens the board.
 Your text: Open the scoreboard
 
 ## 10. The Character Sheet (click a name on the board)
 
-#### `PD.Sheet.Name`
+#### `PENNYDREADFUL.Sheet.Name`
 Where: the label of the name field.
 Your text: Name
 
-#### `PD.Sheet.Player`
+#### `PENNYDREADFUL.Sheet.Player`
 Where: the label of the player dropdown.
 Your text: Player
 
-#### `PD.Sheet.PlayerNone`
+#### `PENNYDREADFUL.Sheet.PlayerNone`
 Where: the dropdown's choice for no player. Director only.
 Your text: No player
 
-#### `PD.Sheet.NoPlayer`
+#### `PENNYDREADFUL.Sheet.NoPlayer`
 Where: shown to players instead of the dropdown when the character has no player.
 Your text: No player owns this character
 
-#### `PD.Sheet.Pennies`
+#### `PENNYDREADFUL.Sheet.Pennies`
 Where: the label of the pennies field.
 Your text: Pennies
 
-#### `PD.Sheet.Dead`
+#### `PENNYDREADFUL.Sheet.Dead`
 Where: the label of the dead checkbox.
 Your text: Dead
 
-#### `PD.Sheet.OnBoard`
+#### `PENNYDREADFUL.Sheet.OnBoard`
 Where: the label of the on-the-board checkbox. Director only.
 Your text: On the scoreboard
 
-#### `PD.Sheet.Label`
+#### `PENNYDREADFUL.Sheet.Label`
 Where: Foundry's sheet chooser (a character's ⋮ → Sheet), the name of our sheet.
 Your text: Penny Dreadful
 
 ## 11. The How To Window
 
-#### `PD.HowTo.Title`
-Where: the window's title bar. Also the compendium journal's name.
+#### `PENNYDREADFUL.HowTo.Title`
+Where: the window's title bar. (The compendium journal with the same pages is named "Scoreboard Instructions", which is not a UI string.)
 Your text: How to Play Penny Dreadful
 
-#### `PD.HowTo.ShowNextTime`
+#### `PENNYDREADFUL.HowTo.ShowNextTime`
 Where: the checkbox at the bottom.
 Your text: Show this next time
 
-#### `PD.HowTo.Close`
+#### `PENNYDREADFUL.HowTo.Close`
 Where: the button at the bottom.
 Your text: Close
 
 ## 12. Names Foundry Shows Elsewhere
 
-#### `PD.Controls.MiniGame` (Module only)
+#### `PENNYDREADFUL.Controls.MiniGame` (Module only)
 Where: hover text on the coins in the Token controls, while the game is off. Director only.
-Does: says clicking starts the mini game, opening the board on every screen.
+Does: says clicking starts the mini-game, opening the board on every screen.
 Your text: Start the Penny Dreadful mini-game (opens the board on every screen)
 
-#### `PD.Controls.ScoreboardModule` (Module only)
+#### `PENNYDREADFUL.Controls.ScoreboardModule` (Module only)
 Where: the same coins, while the game runs, and for players.
 Does: says clicking opens the Penny Dreadful board.
 Your text: Open the Penny Dreadful scoreboard
 
-#### `PD.Controls.Scoreboard` (System only)
+#### `PENNYDREADFUL.Controls.Scoreboard` (System only)
 Where: the same coins in a Penny Dreadful world.
 Your text: Scoreboard
 
@@ -602,27 +607,27 @@ Your text: Character (Penny Dreadful)
 Where: the same, for our NPC type.
 Your text: NPC (Penny Dreadful)
 
-#### `PD.Directory.PcTag`
+#### `PENNYDREADFUL.Directory.PcTag`
 Where: the Actors tab, after each Penny Dreadful PC's name. Your convention from 2026-09-27.
 Your text: (PC-PD)
 
-#### `PD.Directory.NpcTag`
+#### `PENNYDREADFUL.Directory.NpcTag`
 Where: the same, after each NPC's name. Your convention.
 Your text: (NPC-PD)
 
-#### `PD.ActorFolder`
+#### `PENNYDREADFUL.ActorFolder`
 Where: the Actors tab, the name of the folder new PCs and NPCs go into.
 Your text: Penny Dreadful
 
-#### `PD.Pack.rules`
+#### `PENNYDREADFUL.Pack.rules`
 Where: the Compendium tab, the name of the compendium holding the rules, odds and How To.
 Your text: Rules
 
-#### `PD.Director` (System only)
+#### `PENNYDREADFUL.Director` (System only)
 Where: the GM role's name in the player list, and the renamed GM account. The rules call the GM "The Director".
 Your text: The Director
 
-#### `PD.AssistantDirector` (System only)
+#### `PENNYDREADFUL.AssistantDirector` (System only)
 Where: the Assistant GM role's name.
 Your text: Assistant Director
 

@@ -12,43 +12,43 @@
 <div class="pd-board">
     <div class="pd-toolbar">
         <button type="button" class="pd-icon" data-action="openRules"
-                data-tooltip="{{localize 'PD.Board.Rules'}}" aria-label="{{localize 'PD.Board.Rules'}}">
+                data-tooltip="{{localize 'PENNYDREADFUL.Board.Rules'}}" aria-label="{{localize 'PENNYDREADFUL.Board.Rules'}}">
             <i class="fa-solid fa-book-skull"></i>
         </button>
         <button type="button" class="pd-icon" data-action="openOdds"
-                data-tooltip="{{localize 'PD.Board.Odds'}}" aria-label="{{localize 'PD.Board.Odds'}}">
+                data-tooltip="{{localize 'PENNYDREADFUL.Board.Odds'}}" aria-label="{{localize 'PENNYDREADFUL.Board.Odds'}}">
             <i class="fa-solid fa-percent"></i>
         </button>
         <button type="button" class="pd-icon" data-action="openHowTo"
-                data-tooltip="{{localize 'PD.Board.HowTo'}}" aria-label="{{localize 'PD.Board.HowTo'}}">
+                data-tooltip="{{localize 'PENNYDREADFUL.Board.HowTo'}}" aria-label="{{localize 'PENNYDREADFUL.Board.HowTo'}}">
             <i class="fa-solid fa-circle-question"></i>
         </button>
         {{#if isDirector}}
             {{#if diceModule}}
                 <button type="button" class="pd-icon{{#if holdCoins}} on{{/if}}" data-action="holdCoins"
-                        data-tooltip="{{#if holdCoins}}{{localize 'PD.Board.HoldCoinsOn'}}{{else}}{{localize 'PD.Board.HoldCoins'}}{{/if}}"
-                        aria-label="{{localize 'PD.Board.HoldCoins'}}" aria-pressed="{{#if holdCoins}}true{{else}}false{{/if}}">
+                        data-tooltip="{{#if holdCoins}}{{localize 'PENNYDREADFUL.Board.HoldCoinsOn'}}{{else}}{{localize 'PENNYDREADFUL.Board.HoldCoins'}}{{/if}}"
+                        aria-label="{{localize 'PENNYDREADFUL.Board.HoldCoins'}}" aria-pressed="{{#if holdCoins}}true{{else}}false{{/if}}">
                     <i class="fa-solid fa-thumbtack"></i>
                 </button>
                 {{#if holdCoins}}
                     <button type="button" class="pd-icon" data-action="clearCoins"
-                            data-tooltip="{{localize 'PD.Board.ClearCoins'}}" aria-label="{{localize 'PD.Board.ClearCoins'}}">
+                            data-tooltip="{{localize 'PENNYDREADFUL.Board.ClearCoins'}}" aria-label="{{localize 'PENNYDREADFUL.Board.ClearCoins'}}">
                         <i class="fa-solid fa-broom"></i>
                     </button>
                 {{/if}}
             {{/if}}
             {{#if canSpotlight}}
                 <button type="button" class="pd-icon" data-action="nextSpotlight"
-                        data-tooltip="{{localize 'PD.Board.Next'}}" aria-label="{{localize 'PD.Board.Next'}}">
+                        data-tooltip="{{localize 'PENNYDREADFUL.Board.Next'}}" aria-label="{{localize 'PENNYDREADFUL.Board.Next'}}">
                     <i class="fa-solid fa-forward-step"></i>
                 </button>
             {{/if}}
             <button type="button" class="pd-icon" data-action="addCharacter"
-                    data-tooltip="{{localize 'PD.Board.AddCharacter'}}" aria-label="{{localize 'PD.Board.AddCharacter'}}">
+                    data-tooltip="{{localize 'PENNYDREADFUL.Board.AddCharacter'}}" aria-label="{{localize 'PENNYDREADFUL.Board.AddCharacter'}}">
                 <i class="fa-solid fa-user-plus"></i>
             </button>
             <button type="button" class="pd-icon" data-action="addNpc"
-                    data-tooltip="{{localize 'PD.Board.AddNpc'}}" aria-label="{{localize 'PD.Board.AddNpc'}}">
+                    data-tooltip="{{localize 'PENNYDREADFUL.Board.AddNpc'}}" aria-label="{{localize 'PENNYDREADFUL.Board.AddNpc'}}">
                 <i class="fa-solid fa-user-secret"></i>
             </button>
             <button type="button" class="pd-icon" data-action="newOneShot"
@@ -56,10 +56,10 @@
                 <i class="fa-solid fa-clapperboard"></i>
             </button>
         {{/if}}
-        <span class="pd-zoom" data-tooltip="{{localize 'PD.Board.Zoom'}}">
+        <span class="pd-zoom" data-tooltip="{{localize 'PENNYDREADFUL.Board.Zoom'}}">
             <i class="pd-zoom-icon fa-solid fa-magnifying-glass-plus"></i>
             {{!-- id + name: the mixin restores focus across part replacement only for named elements. --}}
-            <select id="pd-zoom-select" name="pdZoom" class="pd-zoom-select" aria-label="{{localize 'PD.Board.Zoom'}}">
+            <select id="pd-zoom-select" name="pdZoom" class="pd-zoom-select" aria-label="{{localize 'PENNYDREADFUL.Board.Zoom'}}">
                 {{#each scaleOptions}}
                     <option value="{{percent}}" {{#if selected}}selected{{/if}}>{{label}}</option>
                 {{/each}}
@@ -78,27 +78,27 @@
                     <td class="pd-name">
                         {{#if ../canSpotlight}}
                             <button type="button" class="pd-spot{{#if spotlight}} on{{/if}}" data-action="spotlight"
-                                    data-tooltip="{{localize 'PD.Board.Spotlight'}}" aria-label="{{localize 'PD.Board.Spotlight'}}">
+                                    data-tooltip="{{localize 'PENNYDREADFUL.Board.Spotlight'}}" aria-label="{{localize 'PENNYDREADFUL.Board.Spotlight'}}">
                                 <i class="fa-solid fa-star"></i>
                             </button>
                         {{else if spotlight}}
-                            <i class="pd-spot on fa-solid fa-star" data-tooltip="{{localize 'PD.Board.SpotlightNow'}}"></i>
+                            <i class="pd-spot on fa-solid fa-star" data-tooltip="{{localize 'PENNYDREADFUL.Board.SpotlightNow'}}"></i>
                         {{/if}}
                         {{#if canEdit}}
                             <button type="button" class="pd-name-btn" data-action="openSheet"
-                                    data-tooltip="{{localize 'PD.Board.Edit'}}">{{name}}</button>
+                                    data-tooltip="{{localize 'PENNYDREADFUL.Board.Edit'}}">{{name}}</button>
                         {{else}}
                             <span class="pd-name-text">{{name}}</span>
                         {{/if}}
                         {{#if playerName}}
                             <span class="pd-player{{#if playerActive}} active{{/if}}"
-                                  data-tooltip="{{#if playerActive}}{{localize 'PD.Board.PlayerOnline' name=playerName}}{{else}}{{localize 'PD.Board.PlayerOffline' name=playerName}}{{/if}}">{{#unless playerSameAsName}}{{playerName}}{{/unless}}</span>
+                                  data-tooltip-text="{{#if playerActive}}{{localize 'PENNYDREADFUL.Board.PlayerOnline' name=playerName}}{{else}}{{localize 'PENNYDREADFUL.Board.PlayerOffline' name=playerName}}{{/if}}">{{#unless playerSameAsName}}{{playerName}}{{/unless}}</span>
                         {{/if}}
                     </td>
                     {{#each pennies}}
                         <td class="pd-penny{{#if filled}} filled{{else}} empty{{/if}}">
                             {{#if filled}}
-                                <span class="pd-coin" data-tooltip="{{localize 'PD.Board.Penny' n=n}}">
+                                <span class="pd-coin" data-tooltip="{{localize 'PENNYDREADFUL.Board.Penny' n=n}}">
                                     <i class="fa-solid fa-circle"></i><i class="fa-solid fa-cent-sign"></i>
                                 </span>
                             {{else}}
@@ -107,38 +107,38 @@
                         </td>
                     {{/each}}
                     <td class="pd-dead">
-                        {{#if dead}}<i class="fa-solid fa-skull" data-tooltip="{{localize 'PD.Board.Dead'}}"></i>{{/if}}
+                        {{#if dead}}<i class="fa-solid fa-skull" data-tooltip="{{localize 'PENNYDREADFUL.Board.Dead'}}"></i>{{/if}}
                     </td>
                     <td class="pd-actions" colspan="{{actionsSpan}}">
                         {{#if canFlip}}
                             <button type="button" class="pd-flip" data-action="flip">
-                                <i class="fa-solid fa-coins"></i> {{localize 'PD.Board.Flip' ds=ds}}
+                                <i class="fa-solid fa-coins"></i> {{localize 'PENNYDREADFUL.Board.Flip' ds=ds}}
                             </button>
                         {{else if flipping}}
-                            <span class="pd-flipping"><i class="fa-solid fa-spinner fa-spin"></i> {{localize 'PD.Board.Flipping'}}</span>
+                            <span class="pd-flipping"><i class="fa-solid fa-spinner fa-spin"></i> {{localize 'PENNYDREADFUL.Board.Flipping'}}</span>
                         {{else if pending}}
-                            <span class="pd-pending" data-tooltip="{{localize 'PD.Board.PendingHint' chance=chance}}">{{localize 'PD.Board.Pending' ds=ds}}</span>
+                            <span class="pd-pending" data-tooltip="{{localize 'PENNYDREADFUL.Board.PendingHint' chance=chance}}">{{localize 'PENNYDREADFUL.Board.Pending' ds=ds}}</span>
                         {{/if}}
                         {{#if ../isDirector}}
                             <span class="pd-ds">
                                 {{#each dsOptions}}
                                     <button type="button" class="pd-pill{{#if active}} active{{/if}}" data-action="issueChallenge"
                                             data-ds="{{n}}" {{#if disabled}}disabled{{/if}}
-                                            data-tooltip="{{#if active}}{{localize 'PD.Board.ClearChallenge' ds=n}}{{else if impossible}}{{localize 'PD.Board.ChallengeImpossible' ds=n}}{{else}}{{localize 'PD.Board.Challenge' ds=n chance=chance}}{{/if}}">{{n}}</button>
+                                            data-tooltip="{{#if dead}}{{localize 'PENNYDREADFUL.Board.ChallengeDead'}}{{else if active}}{{localize 'PENNYDREADFUL.Board.ClearChallenge' ds=n}}{{else if impossible}}{{localize 'PENNYDREADFUL.Board.ChallengeImpossible' ds=n}}{{else}}{{localize 'PENNYDREADFUL.Board.Challenge' ds=n chance=chance}}{{/if}}">{{n}}</button>
                                 {{/each}}
                             </span>
                             <span class="pd-adjust">
                                 <button type="button" class="pd-icon" data-action="removePenny"
-                                        data-tooltip="{{localize 'PD.Board.RemovePenny'}}" aria-label="{{localize 'PD.Board.RemovePenny'}}">
+                                        data-tooltip="{{localize 'PENNYDREADFUL.Board.RemovePenny'}}" aria-label="{{localize 'PENNYDREADFUL.Board.RemovePenny'}}">
                                     <i class="fa-solid fa-minus"></i>
                                 </button>
                                 <button type="button" class="pd-icon" data-action="addPenny" {{#if atMax}}disabled{{/if}}
-                                        data-tooltip="{{localize 'PD.Board.AddPenny'}}" aria-label="{{localize 'PD.Board.AddPenny'}}">
+                                        data-tooltip="{{localize 'PENNYDREADFUL.Board.AddPenny'}}" aria-label="{{localize 'PENNYDREADFUL.Board.AddPenny'}}">
                                     <i class="fa-solid fa-plus"></i>
                                 </button>
                                 <button type="button" class="pd-icon pd-remove" data-action="removeFromBoard"
-                                        data-tooltip="{{#if isNpc}}{{localize 'PD.Board.RemoveNpc'}}{{else}}{{localize 'PD.Board.RemoveCharacter'}}{{/if}}"
-                                        aria-label="{{#if isNpc}}{{localize 'PD.Board.RemoveNpc'}}{{else}}{{localize 'PD.Board.RemoveCharacter'}}{{/if}}">
+                                        data-tooltip="{{#if isNpc}}{{localize 'PENNYDREADFUL.Board.RemoveNpc'}}{{else}}{{localize 'PENNYDREADFUL.Board.RemoveCharacter'}}{{/if}}"
+                                        aria-label="{{#if isNpc}}{{localize 'PENNYDREADFUL.Board.RemoveNpc'}}{{else}}{{localize 'PENNYDREADFUL.Board.RemoveCharacter'}}{{/if}}">
                                     <i class="fa-solid fa-user-slash"></i>
                                 </button>
                             </span>
@@ -150,6 +150,6 @@
             </tbody>
         </table>
     {{else}}
-        <p class="pd-empty">{{localize 'PD.Board.Empty'}}</p>
+        <p class="pd-empty">{{localize 'PENNYDREADFUL.Board.Empty'}}</p>
     {{/if}}
 </div>

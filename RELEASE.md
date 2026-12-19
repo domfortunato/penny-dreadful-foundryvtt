@@ -25,7 +25,9 @@ release carrying module.json + module.zip and system.json + system.zip.
    ```
 
 2. Run the gates: `npm run check` and `npm run build:packs` (Foundry stopped),
-   then load the system once on the dev server.
+   then the three suites: `npm run dev:smoke` (the system), `dev:smoke-module`
+   (the module, in a world of another system) and `dev:detach`. Load the system
+   once on the dev server.
 
 3. Merge and cut:
 
@@ -60,10 +62,28 @@ release carrying module.json + module.zip and system.json + system.zip.
    git checkout dev && git merge master && git push origin dev
    ```
 
-7. Test the release as a player gets it. The test app (http://192.168.30.125:30001)
-   installs Penny Dreadful from the manifest, not from git: Setup → Game Systems →
-   **Update** (or, on a fresh app, Install System with the manifest URL above).
-   Load a world and check the version in Setup reads X.Y.Z.
+7. Test the release as a player gets it, both flavors. The test app
+   (http://192.168.30.125:30001) installs from the manifests, not from git:
+
+   - System: Setup → Game Systems → **Update** (or, on a fresh app, Install
+     System with the system manifest URL above). Load a Penny Dreadful world.
+   - Module: Setup → Add-on Modules → **Update** (or Install Module with the
+     module manifest URL above). Enable it in a world of **another** system,
+     start the mini-game from the coin and flip once.
+
+   Check that both read X.Y.Z in Setup.
+
+8. List the version on foundryvtt.com (the module only; the system is not
+   listed). In the package's admin page add version X.Y.Z with the **per-tag**
+   manifest, not the latest one:
+
+   ```
+   https://github.com/domfortunato/penny-dreadful-foundryvtt/releases/download/X.Y.Z/module.json
+   ```
+
+   with the compatibility module.json declares. Each listed version keeps its
+   own manifest URL; a "latest" URL there would make every older version
+   install the newest one.
 
 ## Redoing a version
 

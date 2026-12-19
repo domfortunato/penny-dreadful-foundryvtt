@@ -2,7 +2,8 @@ import { NS, TYPE_NPC, TYPE_PC, clampName, t, warn } from "./constants.js";
 
 const CLEARED = { ds: null, issuedBy: "", issuedAt: null };
 
-const isOurs = (actor) => actor?.type === TYPE_PC || actor?.type === TYPE_NPC;
+/** One of this package's actor types; every actor hook asks this first (guest manners). */
+export const isOurs = (actor) => actor?.type === TYPE_PC || actor?.type === TYPE_NPC;
 
 /**
  * Our PCs and NPCs live in a "Penny Dreadful" folder in the Actors tab, not
@@ -14,7 +15,7 @@ const isOurs = (actor) => actor?.type === TYPE_PC || actor?.type === TYPE_NPC;
 export const actorFolder = () => {
   const actorFolders = game.folders.filter((f) => f.type === "Actor");
   return actorFolders.find((f) => f.flags?.[NS]?.actorFolder)
-    ?? actorFolders.find((f) => !f.folder && f.name === t("PD.ActorFolder"))
+    ?? actorFolders.find((f) => !f.folder && f.name === t("PENNYDREADFUL.ActorFolder"))
     ?? null;
 };
 
@@ -23,7 +24,7 @@ let folderPending = null;
 /**
  * The folder, created if there is none and this user may create folders
  * (core: ASSISTANT and up), else null. One creation in flight at a time on
- * this client: the mini game's start creates a PC for every connected
+ * this client: the mini-game's start creates a PC for every connected
  * player at once, and each asks for the folder.
  */
 export const ensureActorFolder = () => {
@@ -31,7 +32,7 @@ export const ensureActorFolder = () => {
   if (found) return Promise.resolve(found);
   if (!foundry.documents.Folder.canUserCreate(game.user)) return Promise.resolve(null);
   folderPending ??= foundry.documents.Folder.create({
-    name: t("PD.ActorFolder"),
+    name: t("PENNYDREADFUL.ActorFolder"),
     type: "Actor",
     flags: { [NS]: { actorFolder: true } },
   })
@@ -100,6 +101,11 @@ export const registerActorHooks = () => {
       update.name = name;
       if (actor.prototypeToken?.name === actor.name) update["prototypeToken.name"] = name;
     }
+    // A row is one person: its tokens are linked, so a Dead tick or a penny
+    // set on a token's sheet is the row's. Core's default is unlinked, and an
+    // unlinked token's copy shares the actor's id but not its data. Only when
+    // the creation data says nothing: an import or a duplicate keeps its own.
+    if (!foundry.utils.hasProperty(data, "prototypeToken.actorLink")) update["prototypeToken.actorLink"] = true;
     const folder = !actor.pack && !options.pack && !actor._source.folder ? actorFolder() : null;
     if (folder) update.folder = folder.id;
     if (Object.keys(update).length) actor.updateSource(update);
@@ -133,7 +139,7 @@ export const registerActorHooks = () => {
     const flip = options.pdFlip;
     if (flip && actor.system.challenge.issuedAt !== flip.issuedAt) {
       if (userId === game.user.id) {
-        ui.notifications.info("PD.Notify.AlreadyResolved", { format: { name: actor.name } });
+        ui.notifications.info("PENNYDREADFUL.Notify.AlreadyResolved", { format: { name: actor.name } });
       }
       return false;
     }
@@ -169,8 +175,8 @@ export const boardActors = () => {
  * check — "everything that is not our NPC" once meant "our PC" and tagged a
  * host world's every actor (PC-PD). */
 const typeTagKey = (actor) => {
-  if (actor?.type === TYPE_PC) return "PD.Directory.PcTag";
-  if (actor?.type === TYPE_NPC) return "PD.Directory.NpcTag";
+  if (actor?.type === TYPE_PC) return "PENNYDREADFUL.Directory.PcTag";
+  if (actor?.type === TYPE_NPC) return "PENNYDREADFUL.Directory.NpcTag";
   return null;
 };
 

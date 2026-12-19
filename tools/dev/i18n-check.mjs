@@ -5,41 +5,35 @@
  * missing key renders as its own name and an orphan key is dead weight nobody
  * notices. Keys must be written out in full in the source — a key assembled
  * at runtime is invisible to this gate, so the code keeps explicit maps.
+ * "Used" means used in CODE: i18n-placeholders.mjs reads the JavaScript with
+ * a parser, so a key that appears only in a comment does not count.
  *
  * And every `{placeholder}` a string uses is filled at every place the code
- * shows it (i18n-placeholders.mjs reads the call sites): one left unfilled
- * shows raw, "{name} is dead". A string with placeholders must be shown
- * through a call the scan can read, with its data as an object literal.
+ * shows it: one left unfilled shows raw, "{name} is dead", or as "undefined".
+ * Placeholders are found with core's own pattern (anything between braces,
+ * localization.mjs `#formatTemplatePattern`), so "{name }" is a placeholder
+ * named "name " that nothing fills. A string with placeholders must be shown
+ * through a call the scan can read, with its data as an object literal; one
+ * with no such call at all fails too.
+ *
+ * lang/en-system.json holds only the bare TYPES labels a module must never
+ * set (see manifest-check.mjs); the module never loads it, so any other key
+ * there would show raw in the module flavor.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { placeholderSites, placeholdersIn } from "./i18n-placeholders.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-// The shared file both flavors load, plus the system-only one (the bare
-// type labels a module must never set — see manifest-check.mjs).
 const en = JSON.parse(readFileSync(join(ROOT, "lang", "en.json"), "utf8"));
 const enSystem = JSON.parse(readFileSync(join(ROOT, "lang", "en-system.json"), "utf8"));
 const declared = new Set([...Object.keys(en), ...Object.keys(enSystem)]);
 const inBoth = Object.keys(enSystem).filter((k) => k in en);
+const notTypes = Object.keys(enSystem).filter((k) => !k.startsWith("TYPES."));
 
-const sources = [];
-const walk = (dir) => {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name);
-    if (e.isDirectory()) walk(p);
-    else if (/\.(js|html)$/.test(e.name)) sources.push(p);
-  }
-};
-walk(join(ROOT, "module"));
-walk(join(ROOT, "templates"));
-
-const used = new Set();
-for (const f of sources) {
-  const text = readFileSync(f, "utf8");
-  for (const m of text.matchAll(/["'`](PD\.[A-Za-z0-9_.]+)["'`]/g)) used.add(m[1]);
-}
+const sites = placeholderSites(ROOT);
+const used = new Set(sites.keys());
 // Type labels are read by core from the manifests' documentTypes. The
 // module flavor's types are keyed `<module-id>.<subtype>` by core, so its
 // labels live at TYPES.Actor.penny-dreadful-module.character and so on
@@ -48,17 +42,21 @@ const manifest = JSON.parse(readFileSync(join(ROOT, "system.json"), "utf8"));
 for (const [doc, types] of Object.entries(manifest.documentTypes ?? {})) {
   for (const type of Object.keys(types)) used.add(`TYPES.${doc}.${type}`);
 }
-for (const pack of manifest.packs ?? []) if (/^PD\./.test(pack.label)) used.add(pack.label);
+for (const pack of manifest.packs ?? []) if (/^PENNYDREADFUL\./.test(pack.label)) used.add(pack.label);
 const moduleManifest = JSON.parse(readFileSync(join(ROOT, "module.json"), "utf8"));
 for (const [doc, types] of Object.entries(moduleManifest.documentTypes ?? {})) {
   for (const type of Object.keys(types)) used.add(`TYPES.${doc}.${moduleManifest.id}.${type}`);
 }
-for (const pack of moduleManifest.packs ?? []) if (/^PD\./.test(pack.label)) used.add(pack.label);
+for (const pack of moduleManifest.packs ?? []) if (/^PENNYDREADFUL\./.test(pack.label)) used.add(pack.label);
 
 let failed = false;
 if (inBoth.length) {
   failed = true;
   console.error(`  FAIL  in both lang files (belongs only in en-system.json): ${inBoth.join(", ")}`);
+}
+if (notTypes.length) {
+  failed = true;
+  console.error(`  FAIL  in en-system.json but not a TYPES label (the module never loads that file): ${notTypes.join(", ")}`);
 }
 const missing = [...used].filter((k) => !declared.has(k)).sort();
 const orphans = [...declared].filter((k) => !used.has(k)).sort();
@@ -67,20 +65,24 @@ else console.log(`  ok    all ${used.size} keys used by the code exist in lang/e
 if (orphans.length) { failed = true; console.error(`  FAIL  in lang/en.json but never used:\n    ${orphans.join("\n    ")}`); }
 else console.log(`  ok    all ${declared.size} keys in lang/en.json are used`);
 
-const sites = placeholderSites(ROOT);
 const unfilled = [];
 let checked = 0;
 for (const [key, text] of Object.entries({ ...en, ...enSystem })) {
   const wanted = placeholdersIn(text);
   if (!wanted.length) continue;
   checked += 1;
-  for (const site of sites.get(key) ?? []) {
+  const keySites = sites.get(key) ?? [];
+  if (!keySites.length) {
+    unfilled.push(`${key}: uses ${wanted.map((n) => `{${n}}`).join(" ")} but no call the scan can read shows it`);
+    continue;
+  }
+  for (const site of keySites) {
     if (site.names === null) {
       unfilled.push(`${key} at ${site.where}: the scan cannot see what this use fills (use t(key, {…}) or a notification's format: {…})`);
       continue;
     }
-    const missing = wanted.filter((n) => !site.names.includes(n));
-    if (missing.length) unfilled.push(`${key} at ${site.where}: ${missing.map((n) => `{${n}}`).join(" ")} not filled, shown raw`);
+    const gaps = wanted.filter((n) => !site.names.includes(n));
+    if (gaps.length) unfilled.push(`${key} at ${site.where}: ${gaps.map((n) => `{${n}}`).join(" ")} not filled: shows raw or as "undefined"`);
   }
 }
 if (unfilled.length) { failed = true; console.error(`  FAIL  placeholders the code does not fill:\n    ${unfilled.join("\n    ")}`); }

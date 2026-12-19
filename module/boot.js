@@ -27,6 +27,11 @@ import { maybeShowHowTo } from "./how-to.js";
  * application id, two coin tools on one key, every hook twice. Nothing in the
  * manifest can forbid the pairing (relationships.conflicts is schema only in
  * 14.365), so the module stands down at init and tells the GM why.
+ *
+ * Its two actor types still appear in Create Actor: core lists every active
+ * package's types (Document.TYPES reads game.model) and has no supported
+ * way to hide one. Standing down, the module refuses to create them, with
+ * the same notice, instead of leaving an actor no sheet or board can use.
  */
 const standDown = () => IS_MODULE && game.system?.id === SYSTEM_ID;
 
@@ -35,7 +40,12 @@ export const boot = () => {
     if (standDown()) {
       log("the Penny Dreadful system is running this world; the module stays off");
       Hooks.once("ready", () => {
-        if (game.user.isGM) ui.notifications.warn("PD.Notify.ModuleInSystemWorld", { localize: true, permanent: true });
+        if (game.user.isGM) ui.notifications.warn("PENNYDREADFUL.Notify.ModuleInSystemWorld", { localize: true, permanent: true });
+      });
+      Hooks.on("preCreateActor", (actor) => {
+        if (actor.type !== TYPE_PC && actor.type !== TYPE_NPC) return;
+        ui.notifications.warn("PENNYDREADFUL.Notify.ModuleInSystemWorld", { localize: true });
+        return false;
       });
       return;
     }
@@ -48,7 +58,7 @@ export const boot = () => {
     foundry.documents.collections.Actors.registerSheet(NS, PDActorSheet, {
       types: [TYPE_PC, TYPE_NPC],
       makeDefault: true,
-      label: "PD.Sheet.Label",
+      label: "PENNYDREADFUL.Sheet.Label",
     });
 
     registerSettings();

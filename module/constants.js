@@ -3,7 +3,7 @@ export const SYSTEM_ID = "penny-dreadful";
 export const MODULE_ID = "penny-dreadful-module";
 /**
  * Which package is running this copy of the code. The same source ships two
- * ways — the system, and the module that runs the game as a mini game inside
+ * ways — the system, and the module that runs the game as a mini-game inside
  * another system's world — and the file's own URL says which folder Foundry
  * served it from. Resolved while the modules are still being evaluated, so
  * everything computed from it at the top level of any module (template

@@ -142,7 +142,7 @@ try {
     };
   });
   check(guide.headings.includes("For the Director") && guide.headings.includes("For Players") && !guide.miniGame && guide.boxChecked === false,
-    `the system's own How To (no mini game), with "Show this next time" unticked by default (${guide.headings.join(" / ")})`);
+    `the system's own How To (no mini-game), with "Show this next time" unticked by default (${guide.headings.join(" / ")})`);
   check(guide.links.includes("openRules") && guide.links.includes("openOdds") && guide.links.includes("scrollTo") && guide.playersId,
     `the guide links to the rules, the odds and its own players section (${guide.links.join(", ")})`);
   // A link in the guide opens the rules journal.

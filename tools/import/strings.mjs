@@ -22,7 +22,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { filledEverywhere, placeholderSites } from "../dev/i18n-placeholders.mjs";
+import { filledEverywhere, placeholderSites, placeholdersIn } from "../dev/i18n-placeholders.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const dry = process.argv.includes("--dry");
@@ -37,14 +37,14 @@ const problems = [];
 for (const entry of fs.readFileSync(WORKSHEET, "utf8").split(/^(?=#### )/m)) {
   if (!entry.startsWith("#### ")) continue;
   const head = entry.split("\n", 1)[0];
-  const keys = [...head.matchAll(/`((?:PD|TYPES)\.[^`]+)`/g)].map((m) => m[1]);
+  const keys = [...head.matchAll(/`((?:PENNYDREADFUL|TYPES)\.[^`]+)`/g)].map((m) => m[1]);
   const texts = [...entry.matchAll(/^Your text[^:\n]*:[ \t]*(.*)$/gm)]
     .map((m) => m[1].replace(/`/g, "").replace(/\s+/g, " ").trim());
   if (keys.length !== texts.length) {
     problems.push(`${keys.join(" / ")}: ${keys.length} key(s) but ${texts.length} answer line(s)`);
     continue;
   }
-  const kept = [...(entry.match(/^Must keep:(.*)$/m)?.[1] ?? "").matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+  const kept = placeholdersIn(entry.match(/^Must keep:(.*)$/m)?.[1] ?? "");
   keys.forEach((key, i) => { answers[key] = texts[i]; mustKeep[key] = kept; });
 }
 
@@ -54,7 +54,7 @@ for (const [key, text] of Object.entries(answers)) {
   if (!text) { problems.push(`${key}: no answer yet`); continue; }
   const filled = filledEverywhere(sites.get(key));
   const fills = [...filled].map((n) => `{${n}}`).join(" ") || "none";
-  for (const [, name] of text.matchAll(/\{(\w+)\}/g)) {
+  for (const name of placeholdersIn(text)) {
     if (!filled.has(name)) problems.push(`${key}: {${name}} is not a placeholder the code fills (it fills ${fills})`);
   }
   for (const name of mustKeep[key] ?? []) {

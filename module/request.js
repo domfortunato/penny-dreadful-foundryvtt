@@ -1,5 +1,5 @@
 import { NS, TEMPLATES, t } from "./constants.js";
-import { ownerUserOf } from "./actor.js";
+import { isOurs, ownerUserOf } from "./actor.js";
 import { canFlipFor, flip, isFlipping } from "./flip.js";
 
 /**
@@ -21,7 +21,7 @@ export const postFlipRequest = async (actor) => {
   // The name rides along, so a request for a row that was deleted later can
   // still say who flipped.
   return foundry.documents.ChatMessage.create({
-    speaker: { alias: t("PD.Chat.RequestTitle", { name: actor.name, ds }) },
+    speaker: { alias: t("PENNYDREADFUL.Chat.RequestTitle", { name: actor.name, ds }) },
     content,
     flags: { [NS]: { request: { actorId: actor.id, name: actor.name, ds, issuedAt } } },
   });
@@ -78,7 +78,7 @@ const decorate = (card, message) => {
     button.className = "pd-request-flip";
     const i = document.createElement("i");
     i.className = "fa-solid fa-coins";
-    button.append(i, " ", t("PD.Board.Flip", { ds: request.ds }));
+    button.append(i, " ", t("PENNYDREADFUL.Board.Flip", { ds: request.ds }));
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -93,17 +93,17 @@ const decorate = (card, message) => {
     // A row with no player of its own (an NPC) is flipped by the Director.
     const owner = ownerUserOf(actor);
     const waiting = owner
-      ? t("PD.Chat.RequestWaiting", { name: owner.name })
-      : t("PD.Chat.RequestWaitingDirector");
+      ? t("PENNYDREADFUL.Chat.RequestWaiting", { name: owner.name })
+      : t("PENNYDREADFUL.Chat.RequestWaitingDirector");
     area.append(statusLine("fa-solid fa-hourglass-half", waiting));
   } else if (state === "flipping") {
-    area.append(statusLine("fa-solid fa-spinner fa-spin", t("PD.Board.Flipping")));
+    area.append(statusLine("fa-solid fa-spinner fa-spin", t("PENNYDREADFUL.Board.Flipping")));
   } else if (state === "flipped") {
-    area.append(statusLine("fa-solid fa-check", t("PD.Chat.RequestFlipped", { name })));
+    area.append(statusLine("fa-solid fa-check", t("PENNYDREADFUL.Chat.RequestFlipped", { name })));
   } else if (state === "withdrawn") {
-    area.append(statusLine("fa-solid fa-ban", t("PD.Chat.RequestWithdrawn")));
+    area.append(statusLine("fa-solid fa-ban", t("PENNYDREADFUL.Chat.RequestWithdrawn")));
   } else {
-    area.append(statusLine("fa-solid fa-circle-minus", t("PD.Chat.RequestEnded")));
+    area.append(statusLine("fa-solid fa-circle-minus", t("PENNYDREADFUL.Chat.RequestEnded")));
   }
 };
 
@@ -145,8 +145,8 @@ export const registerRequestHooks = () => {
   });
   // Anything about the row can change who may flip or whether it is still
   // asked: its challenge, its death, its owner. Or the row is gone.
-  Hooks.on("updateActor", (actor) => refreshRequestCards(actor.id));
-  Hooks.on("deleteActor", (actor) => refreshRequestCards(actor.id));
+  Hooks.on("updateActor", (actor) => { if (isOurs(actor)) refreshRequestCards(actor.id); });
+  Hooks.on("deleteActor", (actor) => { if (isOurs(actor)) refreshRequestCards(actor.id); });
   // A player's name is on the "waiting" line; a user's role decides the Director.
   Hooks.on("updateUser", () => refreshRequestCards());
   // A flip card was marked applied, or a request withdrawn, or one deleted.

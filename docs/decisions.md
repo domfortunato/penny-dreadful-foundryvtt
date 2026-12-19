@@ -78,7 +78,7 @@ Keep adding to "Things learned the hard way".
 
 - THE BOARD IS THE SAME IN BOTH FLAVORS (Dom, 2026-10-03): a change to the
   board's behavior lands in the system and the module alike. The only
-  differences are the ones the mini game itself makes (Start/End, the
+  differences are the ones the mini-game itself makes (Start/End, the
   toggle opening and force-closing every board, the coin's start). So both
   boards close like any window: the X, Escape (core's dismiss closes every
   framed app, client-keybindings.mjs:755), or closing a popped-out browser
@@ -136,7 +136,7 @@ Keep adding to "Things learned the hard way".
   people read it (2026-10-05): rules, How To, UI strings, README, listing,
   odds table, changelog. Internal names kept the old letters on purpose, so no
   data migration: the stored `challenge.ds` field, `MAX_DS`, the `{ds}`
-  placeholder and the `PD.Notify.DsOverPennies` key. Chat cards already in a
+  placeholder and the `PENNYDREADFUL.Notify.DsOverPennies` key. Chat cards already in a
   world keep "DS" in their baked roll flavor.
 - The DL is fixed at 1-5 (`MAX_DS`), as the rules say. A Director setting to
   raise it to 10, and odds columns for DL 6-10, were tried and removed on
@@ -261,7 +261,7 @@ Keep adding to "Things learned the hard way".
   `createActor` hook on the creating client makes it (Folder create needs
   ASSISTANT) and moves the actor in. Our creators (`ensureCharacterFor`,
   the add dialog) call `ensureActorFolder()` first so theirs is one write,
-  and the in-flight creation is memoized: the mini game's start makes a PC
+  and the in-flight creation is memoized: the mini-game's start makes a PC
   for every connected player at once and must make ONE folder. A folder
   chosen at creation is kept, compendium actors are skipped, later moves
   are never touched. Guest manners: the module makes the folder only when
@@ -369,7 +369,7 @@ Keep adding to "Things learned the hard way".
   `KnaveryActor#getRollData` reads `system.abilities` for every type but
   `npc`, and core 14 calls `getRollData()` from `applyActiveEffects` for
   every actor (actor.mjs:238), so each mini-game actor logs "Failed data
-  preparation". The mini game's data is prepared in `prepareBaseData`,
+  preparation". The mini-game's data is prepared in `prepareBaseData`,
   before that throw, so nothing of ours breaks; green waits on a guard in
   Base Knavery and a new archive.
 - A STRING'S PLACEHOLDERS ARE CHECKED AGAINST THE CODE (eighth review,
@@ -408,3 +408,61 @@ Keep adding to "Things learned the hard way".
   software (MIT) even though their journals sit in `src/packs/rules/` beside
   the rules; LICENSE.txt and the README's credits list them so, and name
   `module.json` and "this system and this module".
+- TRANSLATION KEYS START WITH `PENNYDREADFUL.` (ninth review, Dom's pick,
+  2026-12-19). They were under `PD.`, a root any package may use; a
+  module's lang files merge over its host's (localization.mjs), so a
+  collision would overwrite someone's strings. Every key, the gate's and the
+  importer's patterns, and the manifests' pack labels were renamed at once.
+  The gate also counts a template literal with no `${}` as a key, reads
+  placeholders with core's own pattern (`/{[^}]+}/g`: `{name }` asks for
+  "name " and prints "undefined"), fails a placeholder string that no call
+  it can read shows, and fails any key in `lang/en-system.json` that is not
+  a `TYPES.` label (the module never loads that file).
+- THE DIRECTOR RENAME RESPECTS A HAND RENAME (ninth review). The default
+  GM account is renamed once; `renamedFrom` keeps its old name and
+  `renamedTo` the name written. The label is re-applied (a language
+  switch) only while the account still bears `renamedTo`; a GM renamed by
+  hand since keeps the name. Accounts renamed before `renamedTo` existed
+  adopt it only if they still bear the label. Before, `renamedFrom` alone
+  marked the account and every load renamed it back.
+- A BLANK PENNIES BOX MEANS "NOT CHANGED" (ninth review). An emptied
+  number input submits null and NumberField's clean() substitutes the
+  initial value (1): a six-penny row dropped to one. The sheet drops a null
+  `system.pennies` in `_processFormData` and re-renders to show the count.
+- THE BOARD KEEPS KEYBOARD FOCUS ACROSS A REDRAW (ninth review). Core's
+  `_preSyncPartState` restores focus only to an element with an id or a
+  name (handlebars-application.mjs); the board's buttons have neither, so
+  Enter on + left focus on the page. PDScoreboard records the focused
+  button by row (`data-actor-id`), `data-action` and `data-ds`, and
+  focuses it again after the part is replaced.
+- EVERY ACTOR HOOK ASKS `isOurs` FIRST, THE BOARD'S AND THE CHAT CARDS'
+  TOO (ninth review, a new site of the seventh's class). The board redrew,
+  and the request cards refreshed, on every host actor write. The
+  spotlight keeper also ignores token copies (`actor.isToken`): an
+  unlinked token's actor shares the base actor's id, and deleting a token
+  must not move the spotlight off a row that is still there.
+- OUR ACTORS' TOKENS ARE LINKED (ninth review, Dom took the
+  recommendation). A row is one person; core's default (unlinked) made a
+  Dead tick on a token's sheet a copy the board never saw. `preCreateActor`
+  sets `prototypeToken.actorLink: true` only when the creation data says
+  nothing, so an import or a duplicate keeps its own. Existing actors are
+  not migrated.
+- A STOOD-DOWN MODULE REFUSES ITS OWN TYPES (ninth review). In a Penny
+  Dreadful system world the module stays off, but core still offers its two
+  actor types in Create Actor: `Document.TYPES` reads `game.model`, built
+  from every active package's manifest, and nothing supported hides one. The
+  module's stand-down registers one `preCreateActor` hook that refuses its
+  types with the same notice that tells the GM to disable it.
+- `/board` AND `/scoreboard` ARE THE SYSTEM'S ONLY (ninth review). A
+  `chatMessage` hook that returns false swallows the command for every
+  later listener; a guest must not take a chat command from its host. The
+  module has the coin and Alt+B; the README documents the command.
+- RELEASES ARE TESTED IN BOTH FLAVORS AND LISTED PER TAG (ninth review).
+  RELEASE.md installs the module from its release manifest in a world of
+  another system, and lists each version on foundryvtt.com with the
+  per-tag manifest (`releases/download/X.Y.Z/module.json`): a listed
+  version keeps its URL, and a "latest" URL would make every old version
+  install the newest.
+- TESTING IS THE PROBE FARM'S (Dom, 2026-12-19). The suites run on the
+  farm's rows, never on a Foundry server started on the workstation; the
+  farm fetches the ref from Gitea, so the code is pushed first.

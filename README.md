@@ -1,6 +1,6 @@
 # Penny Dreadful mini-game for Foundry VTT
 
-A Foundry VTT module for **Penny Dreadful**, a horror-movie game by
+A Foundry VTT module for **[Penny Dreadful](https://baphelon.itch.io/penny-dreadful)**, a horror-movie game by
 [Daniel Fitzpatrick](https://baphelon.itch.io/) with exactly one mechanic:
 flip your pennies. The Penny Dreadful mini-game provides a fully automated
 scoreboard to run Penny Dreadful inside an existing Foundry world, with any
@@ -100,6 +100,8 @@ The board is the same; what differs is that the system owns its world. There
 is no mini-game to start or end: the board opens for everyone as they join.
 Foundry's Game Master role is called the Director, every player gets a PC
 the first time they connect, and the new one-shot clears the whole chat log.
+Typing `/board` or `/scoreboard` in chat also brings the board back (the
+module leaves chat commands to your world).
 
 Both the system and the module open a short **How To** by themselves the
 first time each person joins (tick "Show this next time" to see it at every

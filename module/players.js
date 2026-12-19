@@ -14,7 +14,7 @@ const creating = new Set();
  * the client that recreates, or a non-designated GM's reset would delete
  * every row and rebuild none. The auto-create setting still rules.
  *
- * In the MODULE it acts only while the mini game is running (Dom,
+ * In the MODULE it acts only while the mini-game is running (Dom,
  * 2026-10-03): a guest adds nothing to a host campaign until the Director
  * starts the game — then every connected player without a PC gets one
  * (onMiniGameToggled), and so does anyone who connects while it runs.
@@ -43,7 +43,7 @@ export const ensureCharacterFor = async (user, { force = false } = {}) => {
     // writes it: in a host campaign it would make a mini-game PC the
     // player's own, and core would speak their host chat as it.
     if (actor && !IS_MODULE && !user.character) await user.update({ character: actor.id });
-    ui.notifications.info("PD.Notify.CharacterCreated", { format: { player: user.name } });
+    ui.notifications.info("PENNYDREADFUL.Notify.CharacterCreated", { format: { player: user.name } });
   } catch (err) {
     warn(`could not create a character for ${user.name}:`, err);
   } finally {

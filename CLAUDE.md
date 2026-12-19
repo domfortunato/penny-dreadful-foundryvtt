@@ -49,6 +49,8 @@ with a one-line rule here.
   (module in the `pd-module-host` world), `dev:detach` (pop-out round trip,
   either flavor). Playwright 1.61.1 is a dev dependency, pinned to the probe
   farm's image; see each script's header.
+- Test on the probe farm, never on a Foundry server started on this
+  workstation: push, then run the `penny-dreadful` rows (14.368–14.371).
 - The probe farm runs `dev:smoke-module` and `dev:detach` in a prepared Base
   Knavery world (`penny-dreadful-probe`); `tools/dev/settle-world.mjs` settles
   it. Off localhost the module smoke refuses any world not ending in `-probe`:
@@ -115,3 +117,9 @@ with a one-line rule here.
 - The guide's `pd-link`s answer Enter and Space (`activateLinksByKeyboard`);
   core's AppV2 actions are click-only.
 - "Mini-game" is hyphenated everywhere; the How To quotes UI labels exactly.
+- Translation keys start with `PENNYDREADFUL.`; `lang/en-system.json` holds `TYPES.` only.
+- The Director rename re-applies only while the account bears `renamedTo`.
+- A blank number field on the sheet is "not changed", never the field's initial.
+- The board restores focus by row, action and DL (`_preSyncPartState`).
+- Our actors' prototype tokens are linked unless the creation data says otherwise.
+- `/board` and `/scoreboard` are the system's; the module takes no chat command.

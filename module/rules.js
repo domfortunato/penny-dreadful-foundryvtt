@@ -14,7 +14,7 @@ const openJournal = async (id, name, options = {}) => {
     const entry = pack?.index.find((e) => e.name === name);
     doc = entry ? await pack.getDocument(entry._id) : null;
   }
-  if (!doc) return ui.notifications.warn("PD.Notify.JournalMissing", { format: { name } });
+  if (!doc) return ui.notifications.warn("PENNYDREADFUL.Notify.JournalMissing", { format: { name } });
   return renderFromBoard(doc.sheet, options);
 };
 

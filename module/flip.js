@@ -24,9 +24,9 @@ export const isFlipping = (actorId) => flipping.has(actorId);
 // The outcome is a one-word badge and, on a failure, the sentence after it.
 // Explicit keys and literal data, so the i18n gate can see both.
 const OUTCOME_TEXT = {
-  success: () => ({ badge: t("PD.Chat.Success"), detail: "" }),
-  fail: ({ name, pennies }) => ({ badge: t("PD.Chat.Failure"), detail: t("PD.Chat.FailDetail", { name, pennies }) }),
-  death: ({ name, pennies }) => ({ badge: t("PD.Chat.Failure"), detail: t("PD.Chat.DeathDetail", { name, pennies }) }),
+  success: () => ({ badge: t("PENNYDREADFUL.Chat.Success"), detail: "" }),
+  fail: ({ name, pennies }) => ({ badge: t("PENNYDREADFUL.Chat.Failure"), detail: t("PENNYDREADFUL.Chat.FailDetail", { name, pennies }) }),
+  death: ({ name, pennies }) => ({ badge: t("PENNYDREADFUL.Chat.Failure"), detail: t("PENNYDREADFUL.Chat.DeathDetail", { name, pennies }) }),
 };
 
 /**
@@ -57,9 +57,9 @@ const OUTCOME_TEXT = {
 export const flip = async (actor) => {
   if (!actor || !game.actors.has(actor.id)) return;
   const challenge = actor.system.challenge;
-  if (challenge.ds === null) return ui.notifications.warn("PD.Notify.NoChallenge", { format: { name: actor.name } });
-  if (!canFlipFor(actor)) return ui.notifications.warn("PD.Notify.NotOwner", { format: { name: actor.name } });
-  if (actor.system.dead) return ui.notifications.warn("PD.Notify.Dead", { format: { name: actor.name } });
+  if (challenge.ds === null) return ui.notifications.warn("PENNYDREADFUL.Notify.NoChallenge", { format: { name: actor.name } });
+  if (!canFlipFor(actor)) return ui.notifications.warn("PENNYDREADFUL.Notify.NotOwner", { format: { name: actor.name } });
+  if (actor.system.dead) return ui.notifications.warn("PENNYDREADFUL.Notify.Dead", { format: { name: actor.name } });
   if (flipping.has(actor.id)) return;
   flipping.add(actor.id);
   rerenderScoreboard();
@@ -85,14 +85,14 @@ export const flip = async (actor) => {
     const content = await foundry.applications.handlebars.renderTemplate(TEMPLATES.flipCard, {
       name: actor.name,
       n, ds, heads, coins, outcome, penniesAfter, badge, detail,
-      tally: t(pluralKey(heads, { one: "PD.Chat.HeadsOne", other: "PD.Chat.Heads" }), { heads, ds }),
+      tally: t(pluralKey(heads, { one: "PENNYDREADFUL.Chat.HeadsOne", other: "PENNYDREADFUL.Chat.Heads" }), { heads, ds }),
     });
     // The card's title is the whole statement, "Alice flips 3 pennies against
     // DL 2", in place of the speaker's name: the name alone followed by the
     // same sentence read twice. A character keeps its actor link; an NPC
     // speaks by that sentence alone, so nothing that filters messages by who
     // owns the speaker applies to it.
-    const title = t(pluralKey(n, { one: "PD.Chat.FlavorOne", other: "PD.Chat.Flavor" }), { name: actor.name, n, ds });
+    const title = t(pluralKey(n, { one: "PENNYDREADFUL.Chat.FlavorOne", other: "PENNYDREADFUL.Chat.Flavor" }), { name: actor.name, n, ds });
     const speaker = actor.type === TYPE_PC
       ? { ...foundry.documents.ChatMessage.getSpeaker({ actor }), alias: title }
       : { alias: title };
@@ -120,7 +120,7 @@ export const flip = async (actor) => {
     // The coins are in chat for everyone; the board never heard. Say so, to
     // the flipper: the Director checks the pennies, a player asks them to.
     if (message) {
-      ui.notifications.error(game.user.isGM ? "PD.Notify.FlipNotRecordedDirector" : "PD.Notify.FlipNotRecorded",
+      ui.notifications.error(game.user.isGM ? "PENNYDREADFUL.Notify.FlipNotRecordedDirector" : "PENNYDREADFUL.Notify.FlipNotRecorded",
         { format: { name: actor.name } });
     }
   } finally {

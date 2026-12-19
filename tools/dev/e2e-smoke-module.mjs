@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * End-to-end smoke test for the MODULE flavor: Penny Dreadful as a mini game
+ * End-to-end smoke test for the MODULE flavor: Penny Dreadful as a mini-game
  * inside a host system's world.
  *
  *   npm run dev:smoke-module                                  (this workstation)
@@ -36,7 +36,7 @@
  * with no folder); the How To opens for the Director at startup and for a player
  * only once the game opens their board; a PC added from the board carries
  * the namespaced type, takes a DL and flips from the chat card; the one-shot
- * reset deletes only the mini game's own actors and messages — the host's
+ * reset deletes only the mini-game's own actors and messages — the host's
  * actor and chat message survive — and makes the connected player a fresh
  * PC (the game is running); the rules journal opens
  * from its own pack with the pd-journal styling (the content flag read); the
@@ -261,7 +261,7 @@ try {
   const guide = await gm.evaluate(() => {
     // Whitespace folded: the markdown wraps a label, and marked keeps the newline.
     const text = (document.querySelector("#pd-how-to .pd-how-to-body")?.textContent ?? "").replace(/\s+/g, " ");
-    const labels = ["PD.Board.MiniGameStart", "PD.Board.MiniGameEnd", "PD.Settings.MiniGame.label"].map((k) => game.i18n.localize(k));
+    const labels = ["PENNYDREADFUL.Board.MiniGameStart", "PENNYDREADFUL.Board.MiniGameEnd", "PENNYDREADFUL.Settings.MiniGame.label"].map((k) => game.i18n.localize(k));
     return {
       headings: [...document.querySelectorAll("#pd-how-to .pd-how-to-body h2")].map((h) => h.textContent.trim()),
       unnamed: labels.filter((l) => !text.includes(l)),
@@ -319,7 +319,7 @@ try {
   check(s2.types.length === 2 && s2.models.length === 2, `both sub-types registered namespaced (${s2.types.join(", ")})`);
   check(s2.hostModels > 0, `the host's own data models survive the merge (${s2.hostModels} of them)`);
   check(s2.pcLabel === "Character (Penny Dreadful)", `the PC type label localizes (${s2.pcLabel})`);
-  check(s2.boardOpen === false, "the board stays closed while the mini game is off");
+  check(s2.boardOpen === false, "the board stays closed while the mini-game is off");
   check(s2.autoCreateDefault === true, "auto-create defaults ON in the module (it acts only while the game runs)");
   check(s2.miniGame === false, "the mini-game toggle starts off");
   check(s2.gmLabel !== "The Director", `the host's GM role label is untouched (${s2.gmLabel})`);
@@ -437,7 +437,7 @@ try {
   console.log("\nStage 4: the mini-game toggle");
   const tool = await gm.evaluate(() => ui.controls?.controls?.tokens?.tools?.pdScoreboard ?? null);
   if (tool) {
-    check(tool.button === true && !tool.toggle && tool.title === "PD.Controls.MiniGame",
+    check(tool.button === true && !tool.toggle && tool.title === "PENNYDREADFUL.Controls.MiniGame",
       `with the game off, the Director's coin is a button that offers to start it (${tool.title})`);
   } else note("no scene controls without a canvas; the game is started from the board, as a Director would");
 
@@ -456,7 +456,7 @@ try {
   await gm.evaluate(() => document.querySelector('#pd-scoreboard button[data-action="newOneShot"]').click());
   await gm.waitForFunction(() => !!document.querySelector('.pd-dialog button[data-action="no"]'), null, { timeout: 10000 }).catch(() => {});
   const offResetText = await gm.evaluate(() => [...document.querySelectorAll(".pd-dialog")].pop()?.querySelector(".window-content")?.textContent ?? "");
-  const recreate = await gm.evaluate(() => game.i18n.localize("PD.Dialog.OneShotRecreate"));
+  const recreate = await gm.evaluate(() => game.i18n.localize("PENNYDREADFUL.Dialog.OneShotRecreate"));
   check(/host campaign/.test(offResetText) && !offResetText.includes(recreate),
     `with the game off, the reset confirm promises no fresh PCs (${offResetText.replace(/\s+/g, " ").trim().slice(0, 120)})`);
   await dialogButton(gm, "no");
@@ -465,7 +465,7 @@ try {
   check(offMenu.includes("Start the Penny Dreadful Mini-Game"), `the ⋮ menu offers Start (${offMenu.join(" / ")})`);
   await clickMenu(gm, "Start the Penny Dreadful Mini-Game");
   await gm.waitForFunction((id) => game.settings.get(id, "miniGameActive") === true, MODULE_ID, { timeout: 10000 })
-    .then(() => ok("Start from the ⋮ menu started the mini game, no confirm")).catch(() => fail("Start from the ⋮ menu started the mini game, no confirm"));
+    .then(() => ok("Start from the ⋮ menu started the mini-game, no confirm")).catch(() => fail("Start from the ⋮ menu started the mini-game, no confirm"));
   await gm.waitForFunction(() => !!foundry.applications.instances.get("pd-scoreboard")?.rendered, null, { timeout: 10000 })
     .then(() => ok("toggle on: the board is open for the Director")).catch(() => fail("toggle on: the board is open for the Director"));
   await bob.waitForFunction(() => !!foundry.applications.instances.get("pd-scoreboard")?.rendered, null, { timeout: 10000 })
@@ -484,7 +484,7 @@ try {
     return !!pc?.folder?.flags?.[id]?.actorFolder;
   }, MODULE_ID), "…in the Penny Dreadful folder");
   const toolOn = await gm.evaluate(() => ui.controls?.controls?.tokens?.tools?.pdScoreboard?.title ?? null);
-  if (toolOn !== null) check(toolOn === "PD.Controls.ScoreboardModule", `with the game on, the coin offers the board, not an end (${toolOn})`);
+  if (toolOn !== null) check(toolOn === "PENNYDREADFUL.Controls.ScoreboardModule", `with the game on, the coin offers the board, not an end (${toolOn})`);
   const bobEntries = await bob.evaluate(() => (foundry.applications.instances.get("pd-scoreboard")?._getHeaderControls() ?? []).map((c) => c.label));
   check(!bobEntries.some((l) => /MiniGame/.test(l)), `a player's ⋮ menu has no Start/End (${bobEntries.join(" / ")})`);
 
@@ -533,7 +533,7 @@ try {
     // Ending re-renders the controls (onMiniGameToggled's reset render); a
     // click while that render swaps the button lands on the old one. Wait
     // for the coin to say "Start" first, as a person would see it.
-    await gm.waitForFunction(() => ui.controls?.controls?.tokens?.tools?.pdScoreboard?.title === "PD.Controls.MiniGame"
+    await gm.waitForFunction(() => ui.controls?.controls?.tokens?.tools?.pdScoreboard?.title === "PENNYDREADFUL.Controls.MiniGame"
       && !!document.querySelector('#scene-controls button.tool[data-tool="pdScoreboard"]'), null, { timeout: 10000 }).catch(() => {});
     await gm.waitForTimeout(500);
     await gm.click('#scene-controls button.tool[data-tool="pdScoreboard"]');
@@ -628,6 +628,83 @@ try {
     .then(() => ok("an NPC added from the board carries the namespaced type"))
     .catch(() => fail("an NPC added from the board carries the namespaced type"));
 
+  // Ninth review: what its fixes changed, seen in the host world.
+  const ninth = await gm.evaluate(async ({ pcId, hostActorId }) => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const part = () => document.querySelector('#pd-scoreboard [data-application-part="board"]');
+    const row = (id) => document.querySelector(`#pd-scoreboard tr[data-actor-id="${id}"]`);
+    const out = { linked: game.actors.get(pcId)?.prototypeToken.actorLink === true };
+    // A redraw replaces the part element, so a mark on it survives only if
+    // nothing redrew. A host actor's write must not; one of ours must.
+    part().dataset.pdMark = "host";
+    await game.actors.get(hostActorId).update({ "flags.world.pdSmoke": Date.now() });
+    await wait(800);
+    out.hostQuiet = part()?.dataset.pdMark === "host";
+    part().dataset.pdMark = "ours";
+    await game.actors.get(pcId).update({ "flags.world.pdSmoke": Date.now() });
+    await wait(800);
+    out.oursRedrew = part()?.dataset.pdMark !== "ours";
+    // The player's name is hover TEXT, never parsed as HTML.
+    const player = row(pcId)?.querySelector(".pd-player");
+    out.playerText = !!player?.hasAttribute("data-tooltip-text") && !player.hasAttribute("data-tooltip");
+    // A chat command is the host's to answer: no hook of ours swallows /board.
+    try { out.boardFree = Hooks.call("chatMessage", ui.chat, "/board", { speaker: {} }) !== false; } catch { out.boardFree = null; }
+    // An emptied Pennies box changes nothing and shows the count again.
+    const pc = game.actors.get(pcId);
+    const before = pc.system.pennies;
+    await pc.sheet.render({ force: true });
+    const until = Date.now() + 8000;
+    while (!pc.sheet.element?.querySelector('input[name="system.pennies"]') && Date.now() < until) await wait(100);
+    const box = pc.sheet.element.querySelector('input[name="system.pennies"]');
+    box.value = "";
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+    await wait(1500);
+    out.blank = {
+      before,
+      after: game.actors.get(pcId).system.pennies,
+      shown: pc.sheet.element?.querySelector('input[name="system.pennies"]')?.value,
+    };
+    await pc.sheet.close();
+    return out;
+  }, { pcId, hostActorId: hostBaseline.actorId });
+  check(ninth.linked, "a new PC's prototype token is linked");
+  check(ninth.hostQuiet, "a host actor's change does not redraw the board");
+  check(ninth.oursRedrew, "…while a change to one of ours does (the mark above can see a redraw)");
+  check(ninth.playerText, "the player's name on a row is hover text (data-tooltip-text), never HTML");
+  check(ninth.boardFree === true, `the module leaves /board to the host (Hooks.call → ${ninth.boardFree})`);
+  check(ninth.blank.after === ninth.blank.before && ninth.blank.shown === String(ninth.blank.before),
+    `an emptied Pennies box keeps the count and shows it again (${JSON.stringify(ninth.blank)})`);
+
+  // Enter on + twice: the board keeps the focus across its redraw.
+  const plusSel = `#pd-scoreboard tr[data-actor-id="${pcId}"] button[data-action="addPenny"]`;
+  const startPennies = await gm.evaluate((id) => game.actors.get(id).system.pennies, pcId);
+  await gm.evaluate((sel) => document.querySelector(sel).focus(), plusSel);
+  await gm.keyboard.press("Enter");
+  await gm.waitForFunction(({ id, n }) => game.actors.get(id).system.pennies === n + 1, { id: pcId, n: startPennies }, { timeout: 10000 }).catch(() => {});
+  await gm.waitForTimeout(800);
+  const focusKept = await gm.evaluate((sel) => document.activeElement === document.querySelector(sel), plusSel);
+  check(focusKept, "after Enter on +, the focus is still on that row's + once the board redraws");
+  await gm.keyboard.press("Enter");
+  await gm.waitForFunction(({ id, n }) => game.actors.get(id).system.pennies === n + 2, { id: pcId, n: startPennies }, { timeout: 10000 })
+    .then(() => ok("a second Enter adds a second penny")).catch(() => fail("a second Enter adds a second penny"));
+  await gm.evaluate(({ id, n }) => game.actors.get(id).update({ "system.pennies": n }), { id: pcId, n: startPennies });
+
+  // A dead row's DL buttons say why they are greyed out.
+  const deadPill = await gm.evaluate(async () => {
+    const npc = game.actors.getName("Module Smoke NPC");
+    await npc.update({ "system.dead": true });
+    await new Promise((r) => setTimeout(r, 800));
+    const pill = document.querySelector(`#pd-scoreboard tr[data-actor-id="${npc.id}"] button[data-action="issueChallenge"]`);
+    const result = {
+      disabled: !!pill?.disabled,
+      tip: pill?.dataset.tooltip ?? null,
+      want: game.i18n.localize("PENNYDREADFUL.Board.ChallengeDead"),
+    };
+    await npc.update({ "system.dead": false });
+    return result;
+  });
+  check(deadPill.disabled && deadPill.tip === deadPill.want, `a dead row's DL buttons are greyed out and say why (${JSON.stringify(deadPill)})`);
+
   // The tab tags OUR actors only. A host actor wearing "(PC-PD)" was Dom's
   // first field report from this very world: the old check read "not our
   // NPC" as "our PC".
@@ -645,7 +722,7 @@ try {
     };
   });
   check(tags.pc?.endsWith("(PC-PD)") && tags.npc?.endsWith("(NPC-PD)") && tags.host === "Host Keepsake",
-    `the Actors tab tags only the mini game's actors (${JSON.stringify(tags)})`);
+    `the Actors tab tags only the mini-game's actors (${JSON.stringify(tags)})`);
 
   await gm.screenshot({ path: join(OUT, "module-board.png") });
   note(`screenshot: ${join(OUT, "module-board.png")}`);
@@ -723,7 +800,7 @@ try {
     };
   }, [MODULE_ID, hostBaseline.actorId, npcId]);
   check(!s8.active && s8.hostActor && !s8.board, "disabled, the world loads and the host's actor is still there");
-  check(s8.npcKept, "the mini game's leftover NPC is preserved, locked as invalid (core's behavior, the recorded caveat)");
+  check(s8.npcKept, "the mini-game's leftover NPC is preserved, locked as invalid (core's behavior, the recorded caveat)");
   // On again for whatever runs next in this world (on the farm, the next probe).
   await gm.evaluate(async (id) => {
     const cfg = { ...game.settings.get("core", "moduleConfiguration"), [id]: true };

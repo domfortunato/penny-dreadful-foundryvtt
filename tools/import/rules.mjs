@@ -39,6 +39,7 @@ const licenceHtml = collapse(`
 <p>Penny Dreadful © 2026 by Daniel Fitzpatrick is licensed under CC BY-SA 4.0.
 To view a copy of this license, visit
 <a href="https://creativecommons.org/licenses/by-sa/4.0/">https://creativecommons.org/licenses/by-sa/4.0/</a></p>
+<p>Penny Dreadful on itch.io: <a href="https://baphelon.itch.io/penny-dreadful">https://baphelon.itch.io/penny-dreadful</a></p>
 <p>Daniel Fitzpatrick on itch.io: <a href="https://baphelon.itch.io/">https://baphelon.itch.io/</a></p>
 <p>The Player-Facing Rules page is an adaptation of Penny Dreadful for play in
 Foundry VTT and is shared under the same licence.</p>

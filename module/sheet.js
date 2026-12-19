@@ -43,12 +43,20 @@ export class PDActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * The Player dropdown is ownership, not a document field: it must never
    * reach validate() or update(). It is pulled out here, before the form
    * data is validated, and applied by `assignPlayer` as its own write.
+   *
+   * A cleared Pennies box submits null, and the field's clean() would turn
+   * that into its initial value: one penny. Blank means "not changed", so it
+   * is dropped and the sheet re-rendered to show the count again.
    * @override
    */
   _processFormData(event, form, formData) {
     const data = super._processFormData(event, form, formData);
     this.#pendingPlayer = data.pdPlayer;
     delete data.pdPlayer;
+    if (data.system && data.system.pennies === null) {
+      delete data.system.pennies;
+      this.render();
+    }
     return data;
   }
 

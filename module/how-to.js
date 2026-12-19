@@ -34,7 +34,7 @@ export class PDHowTo extends HandlebarsApplicationMixin(ApplicationV2) {
     classes: ["penny-dreadful", "pd-how-to"],
     tag: "div",
     window: {
-      title: "PD.HowTo.Title",
+      title: "PENNYDREADFUL.HowTo.Title",
       icon: "fa-solid fa-circle-question",
       resizable: true,
     },
@@ -103,7 +103,7 @@ export const openHowTo = () => {
  * if they ticked "Show this next time" — at most once a session either way
  * (a refresh is a new session). Showing it marks it seen. boot.js decides
  * WHEN by flavor: in the system at ready for everyone; in the module the
- * Director at ready, a player once the mini game has opened their board
+ * Director at ready, a player once the mini-game has opened their board
  * (onMiniGameToggled) — never while no game runs.
  */
 export const maybeShowHowTo = async () => {

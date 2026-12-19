@@ -21,14 +21,14 @@ export const clearChallenge = async (actor) => {
  */
 export const issueChallenge = async (actor, ds) => {
   if (!isDirector() || !actor) return;
-  if (actor.system.dead) return ui.notifications.warn("PD.Notify.Dead", { format: { name: actor.name } });
+  if (actor.system.dead) return ui.notifications.warn("PENNYDREADFUL.Notify.Dead", { format: { name: actor.name } });
   ds = Math.clamp(Math.round(Number(ds)), 1, MAX_DS);
   // Withdrawing the pending DL comes first and is always allowed, even when
   // the pennies have since dropped below it: the pill is the undo.
   if (actor.system.challenge.ds === ds) return clearChallenge(actor);
   // A DL above the row's pennies cannot be met (Dom's ruling): never ask it.
   if (ds > actor.system.pennies) {
-    return ui.notifications.warn("PD.Notify.DsOverPennies", { format: { name: actor.name, ds } });
+    return ui.notifications.warn("PENNYDREADFUL.Notify.DsOverPennies", { format: { name: actor.name, ds } });
   }
   // A new DL over a pending one replaces it: the old request is withdrawn.
   await withdrawRequests(actor);
@@ -60,16 +60,16 @@ export const removePenny = async (actor) => {
  */
 const ADD_LABELS = {
   [TYPE_PC]: {
-    title: "PD.Dialog.AddCharacterTitle",
-    pick: "PD.Dialog.AddCharacterPick",
-    none: "PD.Dialog.AddCharacterNone",
-    create: "PD.Dialog.AddCharacterNew",
+    title: "PENNYDREADFUL.Dialog.AddCharacterTitle",
+    pick: "PENNYDREADFUL.Dialog.AddCharacterPick",
+    none: "PENNYDREADFUL.Dialog.AddCharacterNone",
+    create: "PENNYDREADFUL.Dialog.AddCharacterNew",
   },
   [TYPE_NPC]: {
-    title: "PD.Dialog.AddNpcTitle",
-    pick: "PD.Dialog.AddNpcPick",
-    none: "PD.Dialog.AddNpcNone",
-    create: "PD.Dialog.AddNpcNew",
+    title: "PENNYDREADFUL.Dialog.AddNpcTitle",
+    pick: "PENNYDREADFUL.Dialog.AddNpcPick",
+    none: "PENNYDREADFUL.Dialog.AddNpcNone",
+    create: "PENNYDREADFUL.Dialog.AddNpcNew",
   },
 };
 
@@ -91,7 +91,7 @@ export const addToBoard = async (type) => {
       return {
         id: a.id,
         label: player && player.name !== a.name
-          ? t("PD.Dialog.AddCandidate", { name: a.name, player: player.name })
+          ? t("PENNYDREADFUL.Dialog.AddCandidate", { name: a.name, player: player.name })
           : a.name,
       };
     });
@@ -104,13 +104,13 @@ export const addToBoard = async (type) => {
     renderOptions: boardWindowOptions(),
     buttons: [
       {
-        action: "add", label: "PD.Dialog.Add", icon: "fa-solid fa-plus", default: true,
+        action: "add", label: "PENNYDREADFUL.Dialog.Add", icon: "fa-solid fa-plus", default: true,
         callback: (event, button) => ({
           id: button.form.elements.actor?.value ?? "",
           name: (button.form.elements.newName?.value ?? "").trim(),
         }),
       },
-      { action: "cancel", label: "PD.Dialog.Cancel" },
+      { action: "cancel", label: "PENNYDREADFUL.Dialog.Cancel" },
     ],
   });
   if (!result || typeof result !== "object") return;
@@ -137,15 +137,15 @@ export const removeFromBoard = async (actor) => {
   if (!isDirector() || !actor) return;
   const confirmed = await foundry.applications.api.DialogV2.confirm({
     window: {
-      title: actor.type === TYPE_NPC ? "PD.Dialog.RemoveNpcTitle" : "PD.Dialog.RemovePcTitle",
+      title: actor.type === TYPE_NPC ? "PENNYDREADFUL.Dialog.RemoveNpcTitle" : "PENNYDREADFUL.Dialog.RemovePcTitle",
       icon: "fa-solid fa-user-slash",
     },
     classes: ["penny-dreadful", "pd-dialog"],
     // Escaped: localize does not escape, this string is parsed as HTML, and
     // a player can rename their own character to anything.
-    content: `<p>${t("PD.Dialog.RemoveBody", { name: foundry.utils.escapeHTML(actor.name) })}</p>`,
-    yes: { label: "PD.Dialog.Remove", icon: "fa-solid fa-user-slash" },
-    no: { label: "PD.Dialog.Cancel" },
+    content: `<p>${t("PENNYDREADFUL.Dialog.RemoveBody", { name: foundry.utils.escapeHTML(actor.name) })}</p>`,
+    yes: { label: "PENNYDREADFUL.Dialog.Remove", icon: "fa-solid fa-user-slash" },
+    no: { label: "PENNYDREADFUL.Dialog.Cancel" },
     rejectClose: false,
     renderOptions: boardWindowOptions(),
   });

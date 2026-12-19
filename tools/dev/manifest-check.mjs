@@ -14,7 +14,7 @@
  *   3. Every declared pack has YAML under `src/packs/<name>/`, every source dir
  *      is declared, and `packFolders` files every pack exactly once. A SYSTEM
  *      pack must declare its own system; a MODULE pack must declare none, or
- *      the mini game's journals would be locked to a host it never requires.
+ *      the mini-game's journals would be locked to a host it never requires.
  *   4. Every `*_JOURNAL_ID` in `module/rules.js` is the `_id` of a YAML entry
  *      under `src/packs/rules/`, so the board's buttons open pages that ship.
  *   5. The two manifests agree: same version (one tag ships both flavors),
