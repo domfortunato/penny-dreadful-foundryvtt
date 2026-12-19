@@ -7,6 +7,12 @@
  *
  *   npm run dev:smoke
  *   FOUNDRY_URL=http://192.168.30.125:30000 npm run dev:smoke
+ *   FOUNDRY_URL=http://<box>:30000 npm run dev:smoke    (the probe farm's
+ *       penny-dreadful-system rows, world penny-dreadful-system-probe)
+ *
+ * For the farm it prints a summary line ("PASS n/m checks on <url>
+ * (dev:smoke)"), scales its watchdog by MB_TIME_SCALE and puts screenshots in
+ * MB_SHOTS when set.
  *
  * What it proves: the Director relabel and rename; the board renders for both
  * users with its X, which closes it, and Alt+B and the coin bring it back
@@ -47,14 +53,17 @@ if (!pwRoot) {
 const require = createRequire(join(pwRoot, "package.json"));
 const { chromium } = require("playwright");
 
-const URL = process.env.FOUNDRY_URL ?? "http://localhost:30000";
-const OUT = join(ROOT, "tools", "dev", "out");
+const URL = (process.env.FOUNDRY_URL ?? "http://localhost:30000").replace(/\/$/, "");
+const OUT = process.env.MB_SHOTS ?? join(ROOT, "tools", "dev", "out");
 mkdirSync(OUT, { recursive: true });
+const TIME_SCALE = Math.max(1, Number(process.env.MB_TIME_SCALE) || 1);
 const VIEWPORT = { width: 1600, height: 1000 };
 let failures = 0;
-const ok = (m) => console.log(`  ok    ${m}`);
-const fail = (m) => { failures++; console.error(`  FAIL  ${m}`); };
+let total = 0;
+const ok = (m) => { total++; console.log(`  ok    ${m}`); };
+const fail = (m) => { total++; failures++; console.log(`  FAIL  ${m}`); };
 const check = (cond, m) => (cond ? ok(m) : fail(m));
+const summary = () => console.log(`\n${failures ? "FAIL" : "PASS"} ${total - failures}/${total} checks on ${URL} (dev:smoke)`);
 
 function watchErrors(page, label) {
   const errors = [];
@@ -119,7 +128,13 @@ const setShowNextTime = (page, on) => page.evaluate((v) => {
 const closeHowTo = (page) => page.evaluate(() => document.querySelector("#pd-how-to .pd-how-to-close")?.click());
 
 const browser = await chromium.launch({ headless: true });
-const watchdog = setTimeout(async () => { console.error("  FAIL  probe exceeded 480s"); await browser.close().catch(() => {}); process.exit(1); }, 480000);
+const WATCHDOG_MS = Math.round(480000 * TIME_SCALE);
+const watchdog = setTimeout(async () => {
+  fail(`dev:smoke exceeded ${WATCHDOG_MS}ms: treating as a hang`);
+  await browser.close().catch(() => {});
+  summary();
+  process.exit(1);
+}, WATCHDOG_MS);
 watchdog.unref();
 
 try {
@@ -931,7 +946,7 @@ try {
 
   /* ------------------------------------------------------------- report */
   const errors = [...gmErrors, ...alErrors];
-  if (errors.length) { fail(`${errors.length} console error(s):`); for (const e of errors) console.error(`        ${e}`); }
+  if (errors.length) { fail(`${errors.length} console error(s):`); for (const e of errors) console.log(`        ${e}`); }
   else ok("no console errors on either client");
   await alCtx.close();
   await gmCtx.close();
@@ -939,5 +954,5 @@ try {
   clearTimeout(watchdog);
   await browser.close().catch(() => {});
 }
-console.log(`\n${failures ? `PROBE FAILED (${failures})` : "Probe passed."}`);
+summary();
 process.exit(failures ? 1 : 0);
