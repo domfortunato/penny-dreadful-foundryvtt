@@ -27,8 +27,6 @@ ten in the settings.
   mini-game is running).
 - The rules, the odds table and a short How To in a compendium.
 
-![The Director's scoreboard, with DL buttons and penny controls on every row](docs/director-pov.jpg)
-
 ## Install
 
 Foundry 14.365 or later. Paste a manifest URL into Setup.
