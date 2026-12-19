@@ -370,8 +370,25 @@ Keep adding to "Things learned the hard way".
   `npc`, and core 14 calls `getRollData()` from `applyActiveEffects` for
   every actor (actor.mjs:238), so each mini-game actor logs "Failed data
   preparation". The mini-game's data is prepared in `prepareBaseData`,
-  before that throw, so nothing of ours breaks; green waits on a guard in
-  Base Knavery and a new archive.
+  before that throw, so nothing of ours breaks. The guard landed on Base
+  Knavery's `dev` on 2026-12-19 (with two more for other packages' actor
+  types: `_preCreate`'s NPC defaults and the change log); green waits on a
+  Base Knavery release and a new archive with it.
+- THE SYSTEM HAS FARM ROWS TOO (2026-12-19). `penny-dreadful-system`,
+  `-14370`, `-14369`, `-14368` (package `penny-dreadful`, same repo and
+  clone) run `dev:smoke` and `dev:detach` in `penny-dreadful-system-probe`,
+  a hand-made world (system `penny-dreadful`, coreVersion 14.368, never
+  opened) from `penny-dreadful-system-probe-2026-12-19.tgz` on
+  shield-archive; `dev:smoke-module` is excluded. The ops repo's generic
+  settle joins as the Gamemaster and waits for quiet, so the first join's
+  rename to The Director is in the snapshot; the smoke resets the How To's
+  first-time flags itself. Before, the system's smoke ran only against a
+  dev server. It now also checks that a GM renamed by hand keeps the name
+  across a reload and that `/board` in chat brings the board back. The
+  stood-down module (its refusal of its own types in a system world) stays
+  untested: the system rows install no module. The smoke prints the farm's
+  summary line, scales its watchdog by MB_TIME_SCALE and writes screenshots
+  to MB_SHOTS, as the module smoke does.
 - A STRING'S PLACEHOLDERS ARE CHECKED AGAINST THE CODE (eighth review,
   fixed 2026-12-18). `tools/dev/i18n-placeholders.mjs` reads every call
   site: ESLint's own parser (espree, resolved through ESLint) for

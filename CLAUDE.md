@@ -50,11 +50,16 @@ with a one-line rule here.
   either flavor). Playwright 1.61.1 is a dev dependency, pinned to the probe
   farm's image; see each script's header.
 - Test on the probe farm, never on a Foundry server started on this
-  workstation: push, then run the `penny-dreadful` rows (14.368–14.371).
-- The probe farm runs `dev:smoke-module` and `dev:detach` in a prepared Base
-  Knavery world (`penny-dreadful-probe`); `tools/dev/settle-world.mjs` settles
-  it. Off localhost the module smoke refuses any world not ending in `-probe`:
-  it deletes every mini-game actor and message where it runs.
+  workstation: push, then run the rows (14.368–14.371). Day to day the
+  newest build only; the older rows before a release.
+- The module rows (`penny-dreadful`, `-14370`…) run `dev:smoke-module` and
+  `dev:detach` in a prepared Base Knavery world (`penny-dreadful-probe`);
+  `tools/dev/settle-world.mjs` settles it. Off localhost the module smoke
+  refuses any world not ending in `-probe`: it deletes every mini-game actor
+  and message where it runs.
+- The system rows (`penny-dreadful-system`, `-14370`…) run `dev:smoke` and
+  `dev:detach` in the system's own world (`penny-dreadful-system-probe`),
+  settled by the ops repo's generic script.
 - Licensing is two regimes (`LICENSE.txt`): game text CC BY-SA 4.0, code MIT.
 - The odds journal (`tools/import/odds.mjs`) and the board's tooltips share
   `module/odds.js`; `npm run import:rules` regenerates both journals.

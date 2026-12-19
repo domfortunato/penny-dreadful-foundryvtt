@@ -14,7 +14,9 @@
  * (dev:smoke)"), scales its watchdog by MB_TIME_SCALE and puts screenshots in
  * MB_SHOTS when set.
  *
- * What it proves: the Director relabel and rename; the board renders for both
+ * What it proves: the Director relabel and rename, and that a GM renamed by
+ * hand keeps the name across a reload; /board in chat brings the board back
+ * and posts nothing; the board renders for both
  * users with its X, which closes it, and Alt+B and the coin bring it back
  * (the same in both flavors); new PCs and NPCs land in the "Penny Dreadful"
  * actors folder unless created into another; the book and
@@ -235,6 +237,26 @@ try {
   check(s1.gmUserNames.includes("The Director"), `GM user renamed: ${s1.gmUserNames.join(", ")}`);
   check(s1.boardRendered && s1.boardInDom, "scoreboard rendered and in the DOM");
 
+  // A GM renamed by hand keeps the name: the label is re-applied only while
+  // the account still bears the name the system wrote (renamedTo). Before,
+  // every load renamed it back. Then "The Director" again, for what follows.
+  const handName = "Probe Director Name";
+  await gm.evaluate((name) => game.user.update({ name }), handName);
+  await reloadClient(gm);
+  await gm.waitForTimeout(1500); // renameDirector runs in the ready hook
+  const handKept = await gm.evaluate(() => game.user.name);
+  check(handKept === handName, `a GM renamed by hand keeps the name after a reload ("${handKept}")`);
+  await gm.evaluate(() => game.user.update({ name: "The Director" }));
+  await reloadClient(gm);
+  await gm.waitForTimeout(1500);
+  const handBack = await gm.evaluate(() => ({ name: game.user.name, to: game.user.getFlag("penny-dreadful", "renamedTo") ?? null }));
+  check(handBack.name === "The Director" && handBack.to === "The Director",
+    `named "The Director" again by hand, the account is the system's to relabel once more (${JSON.stringify(handBack)})`);
+  if (!(await gm.evaluate(() => !!foundry.applications.instances.get("pd-scoreboard")?.rendered))) {
+    await gm.keyboard.press("Alt+KeyB");
+    await gm.waitForFunction(() => !!foundry.applications.instances.get("pd-scoreboard")?.rendered, null, { timeout: 5000 }).catch(() => {});
+  }
+
   // Dom's rule: a character's name is at most 25 characters, whatever the
   // route (the create below is core's own API, not our dialog).
   const nameCap = await gm.evaluate(async () => {
@@ -265,6 +287,15 @@ try {
   await gm.keyboard.press("Alt+KeyB");
   await gm.waitForFunction(() => !!foundry.applications.instances.get("pd-scoreboard")?.rendered, null, { timeout: 5000 })
     .then(() => ok("Alt+B brings it back")).catch(() => fail("Alt+B brings it back"));
+  // So does /board in chat, the system's own command (the module leaves chat
+  // commands to its host), and the command posts nothing.
+  await gm.click('#pd-scoreboard .header-control[data-action="close"]');
+  await gm.waitForFunction(() => !foundry.applications.instances.get("pd-scoreboard")?.rendered, null, { timeout: 5000 }).catch(() => {});
+  const chatBefore = await gm.evaluate(() => game.messages.size);
+  await gm.evaluate(() => ui.chat.processMessage("/board"));
+  await gm.waitForFunction(() => !!foundry.applications.instances.get("pd-scoreboard")?.rendered, null, { timeout: 5000 })
+    .then(() => ok("/board in chat brings it back")).catch(() => fail("/board in chat brings it back"));
+  check(await gm.evaluate((n) => game.messages.size === n, chatBefore), "…and posts no chat message");
   const coin = '#scene-controls button.tool[data-tool="pdScoreboard"]';
   // The coin only works with a ready canvas (scene-controls.mjs:593).
   if (await gm.evaluate((sel) => canvas.ready && !!document.querySelector(sel), coin)) {
