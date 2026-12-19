@@ -14,6 +14,7 @@ body before anything is written. The procedure is in [RELEASE.md](RELEASE.md).
 - Module: the How To names the ⋮ menu's Start and End and the Configure Settings switch exactly as they appear
 - Module: the new one-shot confirm no longer promises fresh PCs while the mini-game is off, when none are made
 - The README describes what the module does in a host campaign (the one-shot reset, automatic PCs, the Actors-tab labels), with the system's differences in its own section. LICENSE.txt names module.json and says which journals are game text (the rules) and which are documentation (the How To, the odds)
+- Module: verified on Foundry 14.371 (tested on 14.368 to 14.371)
 - Translation keys now start with `PENNYDREADFUL.` instead of `PD.`, so they cannot collide with another package's. A translation made for an earlier version needs its keys renamed
 - The sheet: clearing the Pennies box no longer drops the row to one penny; the count comes back
 - The board keeps the keyboard focus on the button you pressed when it redraws, so pressing Enter on + twice adds two pennies
