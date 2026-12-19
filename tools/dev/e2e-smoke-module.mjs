@@ -656,9 +656,12 @@ try {
     out.playerText = !!player?.hasAttribute("data-tooltip-text") && !player.hasAttribute("data-tooltip");
     // A chat command is the host's to answer: no hook of ours swallows /board.
     try { out.boardFree = Hooks.call("chatMessage", ui.chat, "/board", { speaker: {} }) !== false; } catch { out.boardFree = null; }
-    // An emptied Pennies box changes nothing and shows the count again.
+    // An emptied Pennies box changes nothing and shows the count again. Not
+    // at 1: that is the field's initial, the very value the bug wrote.
     const pc = game.actors.get(pcId);
-    const before = pc.system.pennies;
+    const restore = pc.system.pennies;
+    await pc.update({ "system.pennies": 4 });
+    const before = game.actors.get(pcId).system.pennies;
     await pc.sheet.render({ force: true });
     const until = Date.now() + 8000;
     while (!pc.sheet.element?.querySelector('input[name="system.pennies"]') && Date.now() < until) await wait(100);
@@ -672,6 +675,7 @@ try {
       shown: pc.sheet.element?.querySelector('input[name="system.pennies"]')?.value,
     };
     await pc.sheet.close();
+    await pc.update({ "system.pennies": restore });
     return out;
   }, { pcId, hostActorId: hostBaseline.actorId });
   check(ninth.linked, "a new PC's prototype token is linked");
@@ -680,7 +684,7 @@ try {
   check(ninth.oursRedrew, "…while a change to one of ours does (the mark above can see a redraw)");
   check(ninth.playerText, "the player's name on a row is hover text (data-tooltip-text), never HTML");
   check(ninth.boardFree === true, `the module leaves /board to the host (Hooks.call → ${ninth.boardFree})`);
-  check(ninth.blank.after === ninth.blank.before && ninth.blank.shown === String(ninth.blank.before),
+  check(ninth.blank.before === 4 && ninth.blank.after === 4 && ninth.blank.shown === String(ninth.blank.before),
     `an emptied Pennies box keeps the count and shows it again (${JSON.stringify(ninth.blank)})`);
 
   // Enter on + twice: the board keeps the focus across its redraw.
