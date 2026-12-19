@@ -1,6 +1,6 @@
 import { NS, TEMPLATES, warn } from "./constants.js";
 // Cycles (how-to → rules → scoreboard → how-to), safe: all called at run time.
-import { openOdds, openRules } from "./rules.js";
+import { activateLinksByKeyboard, openOdds, openRules } from "./rules.js";
 import { renderFromBoard } from "./scoreboard.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -59,6 +59,16 @@ export class PDHowTo extends HandlebarsApplicationMixin(ApplicationV2) {
     const context = await super._prepareContext(options);
     context.showNextTime = setting("showHowTo");
     return context;
+  }
+
+  /**
+   * Enter and Space work the guide's links (activateLinksByKeyboard), bound
+   * once on the window's root, which outlives every part re-render.
+   * @override
+   */
+  async _onFirstRender(context, options) {
+    await super._onFirstRender?.(context, options);
+    activateLinksByKeyboard(this.element);
   }
 
   /** @override */

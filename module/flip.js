@@ -22,11 +22,11 @@ const flipping = new Set();
 export const isFlipping = (actorId) => flipping.has(actorId);
 
 // The outcome is a one-word badge and, on a failure, the sentence after it.
-// Explicit keys, so the i18n gate can see them.
+// Explicit keys and literal data, so the i18n gate can see both.
 const OUTCOME_TEXT = {
   success: () => ({ badge: t("PD.Chat.Success"), detail: "" }),
-  fail: (data) => ({ badge: t("PD.Chat.Failure"), detail: t("PD.Chat.FailDetail", data) }),
-  death: (data) => ({ badge: t("PD.Chat.Failure"), detail: t("PD.Chat.DeathDetail", data) }),
+  fail: ({ name, pennies }) => ({ badge: t("PD.Chat.Failure"), detail: t("PD.Chat.FailDetail", { name, pennies }) }),
+  death: ({ name, pennies }) => ({ badge: t("PD.Chat.Failure"), detail: t("PD.Chat.DeathDetail", { name, pennies }) }),
 };
 
 /**
@@ -120,8 +120,8 @@ export const flip = async (actor) => {
     // The coins are in chat for everyone; the board never heard. Say so, to
     // the flipper: the Director checks the pennies, a player asks them to.
     if (message) {
-      const key = game.user.isGM ? "PD.Notify.FlipNotRecordedDirector" : "PD.Notify.FlipNotRecorded";
-      ui.notifications.error(key, { format: { name: actor.name } });
+      ui.notifications.error(game.user.isGM ? "PD.Notify.FlipNotRecordedDirector" : "PD.Notify.FlipNotRecorded",
+        { format: { name: actor.name } });
     }
   } finally {
     flipping.delete(actor.id);

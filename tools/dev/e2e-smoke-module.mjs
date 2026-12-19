@@ -258,13 +258,17 @@ try {
   }
   await gm.waitForFunction(() => !!foundry.applications.instances.get("pd-how-to")?.rendered, null, { timeout: 10000 })
     .then(() => ok("the How To opened at startup for the Director")).catch(() => fail("the How To opened at startup for the Director"));
-  const guide = await gm.evaluate(() => ({
-    headings: [...document.querySelectorAll("#pd-how-to .pd-how-to-body h2")].map((h) => h.textContent.trim()),
-    // \s+: the markdown wraps the phrase, and marked keeps the newline.
-    miniGame: /Start the\s+Penny Dreadful\s+mini-game/.test(document.querySelector("#pd-how-to .pd-how-to-body")?.textContent ?? ""),
-  }));
-  check(guide.headings.includes("For the Director") && guide.headings.includes("For Players") && guide.miniGame,
-    `the module's own How To, with the mini game's Start (${guide.headings.join(" / ")})`);
+  const guide = await gm.evaluate(() => {
+    // Whitespace folded: the markdown wraps a label, and marked keeps the newline.
+    const text = (document.querySelector("#pd-how-to .pd-how-to-body")?.textContent ?? "").replace(/\s+/g, " ");
+    const labels = ["PD.Board.MiniGameStart", "PD.Board.MiniGameEnd", "PD.Settings.MiniGame.label"].map((k) => game.i18n.localize(k));
+    return {
+      headings: [...document.querySelectorAll("#pd-how-to .pd-how-to-body h2")].map((h) => h.textContent.trim()),
+      unnamed: labels.filter((l) => !text.includes(l)),
+    };
+  });
+  check(guide.headings.includes("For the Director") && guide.headings.includes("For Players") && !guide.unnamed.length,
+    `the module's own How To names Start, End and the setting exactly as the UI does (${guide.headings.join(" / ")}${guide.unnamed.length ? `; missing: ${guide.unnamed.join(" | ")}` : ""})`);
   await gm.evaluate(() => document.querySelector("#pd-how-to .pd-how-to-close")?.click());
 
   // Deterministic start: a previous run leaves the toggle on, a benched NPC,
@@ -446,9 +450,20 @@ try {
   check(!(await gm.evaluate(() => !!document.querySelector('#pd-scoreboard [data-action="toggleMiniGame"]'))),
     "the board's toolbar carries no power button");
   check(!(await boardRendered(bob)), "Bob's board stays shut until the game starts");
+  // The clapperboard works with the game off too, but makes no fresh PCs
+  // then (ensureCharacterFor waits for the game), so its confirm must not
+  // promise them. Cancel: nothing is reset here.
+  await gm.evaluate(() => document.querySelector('#pd-scoreboard button[data-action="newOneShot"]').click());
+  await gm.waitForFunction(() => !!document.querySelector('.pd-dialog button[data-action="no"]'), null, { timeout: 10000 }).catch(() => {});
+  const offResetText = await gm.evaluate(() => [...document.querySelectorAll(".pd-dialog")].pop()?.querySelector(".window-content")?.textContent ?? "");
+  const recreate = await gm.evaluate(() => game.i18n.localize("PD.Dialog.OneShotRecreate"));
+  check(/host campaign/.test(offResetText) && !offResetText.includes(recreate),
+    `with the game off, the reset confirm promises no fresh PCs (${offResetText.replace(/\s+/g, " ").trim().slice(0, 120)})`);
+  await dialogButton(gm, "no");
+  await gm.waitForTimeout(300);
   const offMenu = await menuEntries(gm);
-  check(offMenu.includes("Start the Penny Dreadful Mini Game"), `the ⋮ menu offers Start (${offMenu.join(" / ")})`);
-  await clickMenu(gm, "Start the Penny Dreadful Mini Game");
+  check(offMenu.includes("Start the Penny Dreadful Mini-Game"), `the ⋮ menu offers Start (${offMenu.join(" / ")})`);
+  await clickMenu(gm, "Start the Penny Dreadful Mini-Game");
   await gm.waitForFunction((id) => game.settings.get(id, "miniGameActive") === true, MODULE_ID, { timeout: 10000 })
     .then(() => ok("Start from the ⋮ menu started the mini game, no confirm")).catch(() => fail("Start from the ⋮ menu started the mini game, no confirm"));
   await gm.waitForFunction(() => !!foundry.applications.instances.get("pd-scoreboard")?.rendered, null, { timeout: 10000 })
@@ -491,8 +506,8 @@ try {
 
   // Ending asks first. Cancel changes nothing; End closes every board.
   const onMenu = await menuEntries(gm);
-  check(onMenu.includes("End the Penny Dreadful Mini Game"), `with the game on, the ⋮ menu offers End (${onMenu.join(" / ")})`);
-  await clickMenu(gm, "End the Penny Dreadful Mini Game");
+  check(onMenu.includes("End the Penny Dreadful Mini-Game"), `with the game on, the ⋮ menu offers End (${onMenu.join(" / ")})`);
+  await clickMenu(gm, "End the Penny Dreadful Mini-Game");
   await gm.waitForFunction(() => !!document.querySelector('.pd-dialog button[data-action="no"]'), null, { timeout: 5000 })
     .then(() => ok("End asks first")).catch(() => fail("End asks first"));
   const endBody = await gm.evaluate(() => [...document.querySelectorAll(".pd-dialog")].pop()?.querySelector(".window-content")?.textContent ?? "");
@@ -503,7 +518,7 @@ try {
   check(await gm.evaluate(() => /still running/.test(document.querySelector("#notifications")?.textContent ?? "")),
     "a cancelled End says the game is still running");
   await menuEntries(gm);
-  await clickMenu(gm, "End the Penny Dreadful Mini Game");
+  await clickMenu(gm, "End the Penny Dreadful Mini-Game");
   await gm.waitForFunction(() => !!document.querySelector('.pd-dialog button[data-action="yes"]'), null, { timeout: 5000 });
   await dialogButton(gm, "yes");
   await gm.waitForFunction(() => !foundry.applications.instances.get("pd-scoreboard")?.rendered, null, { timeout: 10000 })

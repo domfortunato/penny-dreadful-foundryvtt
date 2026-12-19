@@ -18,6 +18,24 @@ const openJournal = async (id, name, options = {}) => {
   return renderFromBoard(doc.sheet, options);
 };
 
+/**
+ * The guides' links are `<a role="button" tabindex="0">` (tools/import/how-to.mjs),
+ * so they read as links in the text and Tab reaches them. Only a click acts
+ * on them (core's AppV2 actions are click-only, application.mjs `#onClick`,
+ * and so is the journal's listener below), so Enter and Space click them, as
+ * they would a button. One delegated listener on a root that outlives
+ * re-renders.
+ */
+export const activateLinksByKeyboard = (root) => {
+  root.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const link = event.target.closest?.("a.pd-link");
+    if (!link) return;
+    event.preventDefault();
+    link.click();
+  });
+};
+
 /** The shipped rules journal. */
 export const openRules = () => openJournal(RULES_JOURNAL_ID, "Penny Dreadful Rules");
 
@@ -56,5 +74,6 @@ export const registerJournalHooks = () => {
           .querySelector(`#${link.dataset.pdScroll}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
+    activateLinksByKeyboard(element);
   });
 };

@@ -18,16 +18,18 @@ Director needs to know:
   gains the hold and clear buttons described below. Try it, you'll like it!
 - **Start the game:** click the coins in the Token controls on the left, and
   the scoreboard opens for you and every player. The coins do nothing without an
-  active scene; then press Alt+B to open your scoreboard and choose **Start the Penny Dreadful mini-game and open the scoreboard on every canvas** from its header menu (⋮), or use Configure
-  Settings → Penny Dreadful mini-game running.
+  active scene; then press Alt+B to open your scoreboard and choose **Start
+  the Penny Dreadful Mini-Game** from its header menu (⋮), or use Configure
+  Settings → Penny Dreadful Mini-Game Running.
 - **PCs for the players:** when the game starts, every connected player who
   has no Penny Dreadful character yet gets one, named after them, in the
   Actors tab's Penny Dreadful folder and marked (PC-PD). Anyone who connects
   while the game runs gets one too.
 - **Closed your scoreboard with the X?** Click the coins or press Alt+B to bring
   it back. The coins never end the game.
-- **End the game:** the scoreboard's header menu (⋮) → **End the Penny Dreadful mini-game and close the scoreboard on every canvas**. It asks first. Nothing is deleted: start again and the scoreboard
-  is as you left it.
+- **End the game:** the scoreboard's header menu (⋮) → **End the Penny
+  Dreadful Mini-Game**. It closes the scoreboard on every screen, and it asks
+  first. Nothing is deleted: start again and the scoreboard is as you left it.
 - **Ask a player for a flip:** click a DL number (1 to 5) on their row. The
   ask goes to chat as a card with a Flip button, and the row is spotlit.
   Click the same number again to withdraw it. A DL higher than the pennies

@@ -690,6 +690,15 @@ body.theme-dark .pd-flip-card.pd-death .pd-badge {
     cursor: pointer;
 }
 
+/* Tab reaches them and Enter or Space opens them (rules.js
+   activateLinksByKeyboard), so the one that has the focus must show it. */
+.pd-how-to .pd-link:focus-visible,
+.pd-journal .pd-link:focus-visible {
+    outline: 2px solid var(--color-text-hyperlink, #ff6400);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
 .pd-how-to .pd-how-to-footer {
     display: flex;
     align-items: center;

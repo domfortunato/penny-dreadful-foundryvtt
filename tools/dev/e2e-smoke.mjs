@@ -135,7 +135,7 @@ try {
     const body = document.querySelector("#pd-how-to .pd-how-to-body");
     return {
       headings: [...(body?.querySelectorAll("h2") ?? [])].map((h) => h.textContent.trim()),
-      miniGame: /mini game/i.test(body?.textContent ?? ""),
+      miniGame: /mini[- ]game/i.test(body?.textContent ?? ""),
       links: [...(body?.querySelectorAll("a.pd-link") ?? [])].map((a) => a.dataset.action),
       playersId: !!body?.querySelector("h2#pd-howto-for-players"),
       boxChecked: document.querySelector("#pd-how-to .pd-how-to-again")?.checked,
@@ -151,6 +151,13 @@ try {
     .then(() => ok("the guide's rules link opens the rules journal")).catch(() => fail("the guide's rules link opens the rules journal"));
   await gm.evaluate(() => { for (const a of foundry.applications.instances.values()) if (a.document?.documentName === "JournalEntry") a.close(); });
   await gm.waitForTimeout(500);
+  // The links work from the keyboard too: Tab reaches them, Enter opens them.
+  await gm.focus('#pd-how-to a.pd-link[data-action="openOdds"]');
+  await gm.keyboard.press("Enter");
+  await gm.waitForFunction(() => [...foundry.applications.instances.values()].some((a) => a.rendered && a.document?.name === "Odds of Success"), null, { timeout: 15000 })
+    .then(() => ok("Enter on the guide's odds link opens the odds table")).catch(() => fail("Enter on the guide's odds link opens the odds table"));
+  await gm.evaluate(() => { for (const a of foundry.applications.instances.values()) if (a.document?.documentName === "JournalEntry") a.close(); });
+  await gm.waitForTimeout(500);
   // The compendium copy carries the same links; registerJournalHooks works them.
   await gm.evaluate(async () => {
     const doc = await fromUuid("Compendium.penny-dreadful.rules.JournalEntry.1uF047qEhdO3LOnJ");
@@ -160,6 +167,17 @@ try {
   await gm.evaluate(() => document.querySelector('.pd-journal a.pd-link[data-pd-open="odds"]')?.click());
   await gm.waitForFunction(() => [...foundry.applications.instances.values()].some((a) => a.rendered && a.document?.name === "Odds of Success"), null, { timeout: 15000 })
     .then(() => ok("the journal copy's odds link opens the odds table")).catch(() => fail("the journal copy's odds link opens the odds table"));
+  // …and from the keyboard: the guide journal is still open behind the odds.
+  // Space on its rules link (the attributes survive the journal's render, or
+  // focus() lands nowhere and nothing opens).
+  await gm.evaluate(() => {
+    for (const a of foundry.applications.instances.values()) if (a.document?.name === "Odds of Success") a.close();
+  });
+  await gm.waitForTimeout(500);
+  await gm.focus('.pd-journal a.pd-link[data-pd-open="rules"]').catch(() => {});
+  await gm.keyboard.press(" ");
+  await gm.waitForFunction(() => [...foundry.applications.instances.values()].some((a) => a.rendered && a.document?.name === "Penny Dreadful Rules"), null, { timeout: 15000 })
+    .then(() => ok("Space on the journal copy's rules link opens the rules")).catch(() => fail("Space on the journal copy's rules link opens the rules"));
   await gm.evaluate(() => { for (const a of foundry.applications.instances.values()) if (a.document?.documentName === "JournalEntry") a.close(); });
   await gm.waitForTimeout(500);
   await closeHowTo(gm);

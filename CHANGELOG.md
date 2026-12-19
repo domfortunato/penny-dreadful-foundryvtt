@@ -6,6 +6,15 @@ one, writes the section into the release tag, and the Release Creation workflow
 creates the release with it. `npm run release X.Y.Z -- --dry-run` shows the exact
 body before anything is written. The procedure is in [RELEASE.md](RELEASE.md).
 
+## 0.3.2
+
+- The system and the module now ship from one GitHub repo, penny-dreadful-foundryvtt. The module installs from https://github.com/domfortunato/penny-dreadful-foundryvtt/releases/latest/download/module.json; a module installed from an earlier manifest cannot update itself, so uninstall it and install it again from this one. The system's manifest is unchanged
+- The module is now listed as "Penny Dreadful Mini-Game", and "mini-game" is spelled with a hyphen throughout: the ⋮ menu's Start and End, the setting, the confirms and the notices
+- The How To's links (the rules, the odds, the jump to the players' section) work from the keyboard: Tab to one, then Enter or Space, in the How To window and in its compendium journal. The link that has the focus is outlined
+- Module: the How To names the ⋮ menu's Start and End and the Configure Settings switch exactly as they appear
+- Module: the new one-shot confirm no longer promises fresh PCs while the mini-game is off, when none are made
+- The README describes what the module does in a host campaign (the one-shot reset, automatic PCs, the Actors-tab labels), with the system's differences in its own section. LICENSE.txt names module.json and says which journals are game text (the rules) and which are documentation (the How To, the odds)
+
 ## 0.3.1
 
 - **How to Play Penny Dreadful**: a short guide opens by itself the first time each person joins. In the module, the Director sees it at startup and each player sees it when the mini game opens their board. Tick "Show this next time" to see it at every startup. The board's new ? button opens it any time, and it links to the rules, the odds table and its own players' section. The same guide ships in the compendium as a journal, with one page for the system and one for the module

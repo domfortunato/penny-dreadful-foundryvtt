@@ -78,7 +78,7 @@ export const JOURNAL_ID = idFor("penny-dreadful-howto:journal");
 const ENTRY_NAME = "Scoreboard Instructions";
 const GUIDES = [
   { flavor: "system", page: "In a Penny Dreadful World" },
-  { flavor: "module", page: "As a Mini Game in Another World" },
+  { flavor: "module", page: "As a Mini-Game in Another World" },
 ];
 
 const pages = [];

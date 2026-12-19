@@ -12,13 +12,17 @@
  * Refuses, writing nothing, when a key of en.json has no answer, when the
  * worksheet names a key en.json does not have, or when an answer uses a
  * placeholder the code never fills (a typo like {nmae} would show raw).
- * What the code fills is what the current en.json uses plus what the entry's
- * "Must keep:" line names, so a placeholder once left out can come back.
+ * What the code fills is read from the code's own call sites
+ * (tools/dev/i18n-placeholders.mjs), not from the current en.json, so a
+ * mistake already in en.json cannot vouch for itself, and a placeholder once
+ * left out can come back. An entry's "Must keep:" line is checked against
+ * the same scan, so the worksheet never promises one the code dropped.
  * Leaving a placeholder out is allowed: Dom dropped some on purpose.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { filledEverywhere, placeholderSites } from "../dev/i18n-placeholders.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const dry = process.argv.includes("--dry");
@@ -44,12 +48,17 @@ for (const entry of fs.readFileSync(WORKSHEET, "utf8").split(/^(?=#### )/m)) {
   keys.forEach((key, i) => { answers[key] = texts[i]; mustKeep[key] = kept; });
 }
 
+const sites = placeholderSites(root);
 for (const [key, text] of Object.entries(answers)) {
   if (!(key in current)) { problems.push(`${key}: not a key of lang/en.json`); continue; }
   if (!text) { problems.push(`${key}: no answer yet`); continue; }
-  const filled = new Set([...current[key].matchAll(/\{(\w+)\}/g)].map((m) => m[1]).concat(mustKeep[key] ?? []));
+  const filled = filledEverywhere(sites.get(key));
+  const fills = [...filled].map((n) => `{${n}}`).join(" ") || "none";
   for (const [, name] of text.matchAll(/\{(\w+)\}/g)) {
-    if (!filled.has(name)) problems.push(`${key}: {${name}} is not a placeholder the code fills (it fills ${[...filled].map((n) => `{${n}}`).join(" ") || "none"})`);
+    if (!filled.has(name)) problems.push(`${key}: {${name}} is not a placeholder the code fills (it fills ${fills})`);
+  }
+  for (const name of mustKeep[key] ?? []) {
+    if (!filled.has(name)) problems.push(`${key}: its "Must keep:" line names {${name}}, which the code does not fill (it fills ${fills})`);
   }
 }
 for (const key of Object.keys(current)) if (!(key in answers)) problems.push(`${key}: missing from the worksheet`);

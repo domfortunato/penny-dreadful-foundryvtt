@@ -104,19 +104,19 @@ Your text: Start a new one-shot (deletes every PC and clears the chat log)
 #### `PD.Board.NewOneShotModule` (Module only)
 Where: the clapperboard. Director only.
 Does: the same, but in the module it deletes only the mini game's own chat messages, never the host campaign's.
-Your text: Start a new one-shot (deletes every PC and the mini game's own chat messages)
+Your text: Start a new one-shot (deletes every PC and the mini-game's own chat messages)
 
 ## 3. The Board's Header Menu (⋮) (Module only, Director only)
 
 #### `PD.Board.MiniGameStart`
 Where: a menu entry, shown while the mini game is off.
 Does: starts the mini game, which opens the board on every player's screen.
-Your text: Start the Penny Dreadful Mini Game
+Your text: Start the Penny Dreadful Mini-Game
 
 #### `PD.Board.MiniGameEnd`
 Where: a menu entry, shown while the mini game runs.
 Does: ends it, closing the board on every screen. It asks first.
-Your text: End the Penny Dreadful Mini Game
+Your text: End the Penny Dreadful Mini-Game
 
 ## 4. A Row on the Board
 
@@ -397,8 +397,8 @@ Your text (other numbers): The chat log is cleared ({messages} messages).
 #### `PD.Dialog.OneShotChatModuleOne` and `PD.Dialog.OneShotChatModule` (Module only)
 Does: says only the mini game's own chat messages will be cleared, and how many.
 Must keep: `{messages}`
-Your text (1 message): The mini game's own chat is cleared ({messages} message).
-Your text (other numbers): The mini game's own chat is cleared ({messages} messages).
+Your text (1 message): The mini-game's own chat is cleared ({messages} message).
+Your text (other numbers): The mini-game's own chat is cleared ({messages} messages).
 
 #### `PD.Dialog.OneShotNpcs`
 Does: says NPCs will leave the board but are kept.
@@ -416,11 +416,11 @@ Your text: The host campaign's actors and chat are untouched.
 
 #### `PD.Dialog.EndMiniGameTitle`
 Where: the confirm's title. A question.
-Your text: End the mini game for everyone?
+Your text: End the mini-game for everyone?
 
 #### `PD.Dialog.EndMiniGameBody`
 Does: says every player's board will close; nothing is deleted; starting again brings the board back as it was.
-Your text: Every player's Penny Dreadful board will close. Nothing is deleted: the rows, pennies and chat cards stay, and starting the mini game again brings the board back as it was.
+Your text: Every player's Penny Dreadful board will close. Nothing is deleted: the rows, pennies and chat cards stay, and starting the mini-game again brings the board back as it was.
 
 #### `PD.Dialog.EndMiniGame`
 Where: the confirm button.
@@ -479,12 +479,12 @@ Your text: "{name}" could not be found in the compendium.
 #### `PD.Notify.MiniGameStillRunning` (Module only)
 Who: the Director, after cancelling End.
 Does: confirms the game is still running.
-Your text: The Penny Dreadful mini game is still running.
+Your text: The Penny Dreadful mini-game is still running.
 
 #### `PD.Notify.ModuleInSystemWorld` (Module only)
 Who: the GM, if the module is enabled in a world that already runs the Penny Dreadful system.
 Does: says the module stays off there because the system already plays the game, and to disable it in Manage Modules.
-Your text: Penny Dreadful (Mini Game) stays off in this world: the Penny Dreadful system already plays the game here. Disable the module in Manage Modules.
+Your text: Penny Dreadful Mini-Game stays off in this world: the Penny Dreadful system already plays the game here. Disable the module in Manage Modules.
 
 ## 9. Settings (Configure Settings → Penny Dreadful)
 
@@ -498,11 +498,11 @@ Your text: When a player connects without a character, create one named after th
 
 #### `PD.Settings.AutoCreate.hintModule` (Module only)
 Does: explains: while the mini game runs, each player without a PC gets one named after them, on the board.
-Your text: While the Penny Dreadful mini game is running, give each player without a PC one named after them, on the board.
+Your text: While the Penny Dreadful mini-game is running, give each player without a PC one named after them, on the board.
 
 #### `PD.Settings.MiniGame.label` (Module only)
 Does: names the switch that starts and ends the mini game.
-Your text: Penny Dreadful Mini Game Running
+Your text: Penny Dreadful Mini-Game Running
 
 #### `PD.Settings.MiniGame.hint` (Module only)
 Does: explains: on opens the board on every screen, off closes it everywhere; it's the same switch as Start/End in the board's ⋮ menu; the coins can start the game but never end it.
@@ -582,7 +582,7 @@ Your text: Close
 #### `PD.Controls.MiniGame` (Module only)
 Where: hover text on the coins in the Token controls, while the game is off. Director only.
 Does: says clicking starts the mini game, opening the board on every screen.
-Your text: Start the Penny Dreadful mini game (opens the board on every screen)
+Your text: Start the Penny Dreadful mini-game (opens the board on every screen)
 
 #### `PD.Controls.ScoreboardModule` (Module only)
 Where: the same coins, while the game runs, and for players.

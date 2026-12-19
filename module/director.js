@@ -1,5 +1,5 @@
 import { IS_MODULE, NS, TYPE_NPC, TYPE_PC, canSetWorld, pluralKey, t, warn } from "./constants.js";
-import { boardWindowOptions } from "./scoreboard.js";
+import { boardWindowOptions, miniGameActive } from "./scoreboard.js";
 import { ensureCharacterFor } from "./players.js";
 import { setSpotlight } from "./spotlight.js";
 
@@ -39,9 +39,10 @@ export const startNewOneShot = async () => {
   const messageCount = IS_MODULE ? ourMessages().length : game.messages.size;
   const pcCount = game.actors.filter((a) => a.type === TYPE_PC).length;
   // One whole sentence per key, so each count picks its own plural form and
-  // the body says only what this reset will do: fresh characters only while
-  // auto-create is on (the loop at the end honours the same setting), and
-  // in a host campaign that the host's things are left alone.
+  // the body says only what this reset will do: fresh characters only when
+  // ensureCharacterFor will make them (auto-create on and, in the module,
+  // the mini game running: Alt+B opens the board while it is off), and in
+  // a host campaign that the host's things are left alone.
   const sentences = [
     t(pluralKey(pcCount, { one: "PD.Dialog.OneShotPcsOne", other: "PD.Dialog.OneShotPcs" }), {
       characters: fmt.format(pcCount),
@@ -53,7 +54,7 @@ export const startNewOneShot = async () => {
     }),
     t("PD.Dialog.OneShotNpcs"),
   ];
-  if (game.settings.get(NS, "autoCreateCharacters")) sentences.push(t("PD.Dialog.OneShotRecreate"));
+  if (game.settings.get(NS, "autoCreateCharacters") && miniGameActive()) sentences.push(t("PD.Dialog.OneShotRecreate"));
   if (IS_MODULE) sentences.push(t("PD.Dialog.OneShotHostUntouched"));
   const confirmed = await foundry.applications.api.DialogV2.confirm({
     window: { title: "PD.Dialog.OneShotTitle", icon: "fa-solid fa-clapperboard" },

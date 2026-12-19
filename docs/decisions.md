@@ -332,7 +332,11 @@ Keep adding to "Things learned the hard way".
   - The module stands down at init in a Penny Dreadful SYSTEM world, with
     a GM notice (`relationships.conflicts` is schema only in 14.365).
   - The one-shot confirm is whole-sentence keys, one plural choice per
-    count, and promises fresh characters only while auto-create is on.
+    count, and promises fresh characters only when `ensureCharacterFor`
+    will make them: auto-create on and, in the module, the mini-game
+    running. Alt+B opens the board while the game is off, so the Director
+    can reach the clapperboard then (eighth review; the module smoke checks
+    the confirm with the game off).
 - A notice passes the KEY plus `{format: {...}}` to `ui.notifications.*`,
   never a string pre-formatted with `t()`: for a known key core escapes the
   format values and skips `cleanHTML` (notifications.mjs:108-122), where a
@@ -368,3 +372,39 @@ Keep adding to "Things learned the hard way".
   preparation". The mini game's data is prepared in `prepareBaseData`,
   before that throw, so nothing of ours breaks; green waits on a guard in
   Base Knavery and a new archive.
+- A STRING'S PLACEHOLDERS ARE CHECKED AGAINST THE CODE (eighth review,
+  fixed 2026-12-18). `tools/dev/i18n-placeholders.mjs` reads every call
+  site: ESLint's own parser (espree, resolved through ESLint) for
+  `module/`, a regex for `{{localize 'KEY' a=b}}` in `templates/`. The i18n
+  gate fails when a placeholder a string uses is not filled at every site
+  (it would show raw, "{name} is dead"); `import:strings` refuses an answer
+  that uses one the code does not fill, and a "Must keep:" line that names
+  one. Before, the importer took "what the code fills" from the current
+  en.json plus the "Must keep:" lines, so a mistake already in en.json
+  vouched for itself. So a string with placeholders is shown only through
+  `t(KEY, {…})`, `ui.notifications.x(KEY, {format: {…}})` or
+  `{{localize 'KEY' a=b}}`, with the key(s) and the data written out at the
+  call (a ternary or `pluralKey` map of literal keys is fine); a key or a
+  data object held in a variable fails the gate.
+- THE GUIDE'S LINKS WORK FROM THE KEYBOARD (eighth review). The How To's
+  links are `<a role="button" tabindex="0">` without an href, so Tab
+  reaches them, but core's AppV2 actions are click-only (application.mjs
+  `#onClick`, 1878-1921), and so is the journal copy's delegated listener.
+  `activateLinksByKeyboard` (rules.js) makes Enter and Space click them, on
+  the How To's root (`_onFirstRender`, once) and on each journal sheet; a
+  `:focus-visible` outline shows which has the focus. The system smoke
+  presses Enter in the window and Space in the journal.
+- "MINI-GAME", HYPHENATED, EVERYWHERE (Dom's naming rule, 2026-10-05,
+  applied to the UI 2026-12-18): the strings, the module title "Penny
+  Dreadful Mini-Game" (title case, like the menu entries), and the How To
+  journal's module page "As a Mini-Game in Another World". The README, the
+  listing text and the How To already said "mini-game". The How To quotes
+  the UI's labels exactly ("Start the Penny Dreadful Mini-Game"); it had
+  named a menu entry and a setting that did not exist, and the module smoke
+  now compares its text with the localized labels.
+- THE LICENCE NAMES WHAT IS GAME TEXT (eighth review): only the rules,
+  `docs/player-facing-rules.md` and the Penny Dreadful Rules journal built
+  from it. The How To and the odds table are documentation about this
+  software (MIT) even though their journals sit in `src/packs/rules/` beside
+  the rules; LICENSE.txt and the README's credits list them so, and name
+  `module.json` and "this system and this module".

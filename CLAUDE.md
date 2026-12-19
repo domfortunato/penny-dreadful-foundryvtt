@@ -109,3 +109,9 @@ with a one-line rule here.
   `lang/en-system.json`, which only the system loads.
 - Notices pass the KEY plus `{format}` (or `{localize: true}` when there is nothing
   to fill in; 14.368 shows a bare key raw), never a string pre-formatted with `t()`.
+- A string with placeholders is shown through `t(key, {…})`, a notice's
+  `format: {…}` or `{{localize 'key' a=b}}`, key and data written at the call:
+  the i18n gate and `import:strings` read the call sites, not en.json.
+- The guide's `pd-link`s answer Enter and Space (`activateLinksByKeyboard`);
+  core's AppV2 actions are click-only.
+- "Mini-game" is hyphenated everywhere; the How To quotes UI labels exactly.

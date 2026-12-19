@@ -5,8 +5,9 @@ not on where it sits:
 
 1. GAME TEXT - Creative Commons Attribution-ShareAlike 4.0
    The rules of the game, wherever they appear: docs/player-facing-rules.md,
-   the compendium sources under src/packs/rules/, the built packs/ they
-   compile to, and any rules wording quoted in the interface.
+   the Penny Dreadful Rules journal built from it (its compendium source
+   under src/packs/rules/ and its copy in the built packs/), and any rules
+   wording quoted in the interface.
 
    Penny Dreadful (c) 2026 by Daniel Fitzpatrick is licensed under
    CC BY-SA 4.0. To view a copy of this license, visit
@@ -18,8 +19,10 @@ not on where it sits:
    for play in Foundry VTT and is shared under the same licence.
 
 2. CODE AND EVERYTHING ELSE - MIT
-   module/, templates/, css/, lang/, tools/, system.json and the
-   documentation about this software.
+   module/, templates/, css/, lang/, tools/, system.json, module.json and
+   the documentation about this software, including the How To
+   (docs/how-to-*.md) and the Scoreboard Instructions and Odds of Success
+   journals built from this software.
 
    MIT License
 
@@ -45,5 +48,6 @@ not on where it sits:
 
 
 
-Foundry VTT is a trademark of Foundry Gaming, LLC. This system is an
-independent work and is not affiliated with or endorsed by Foundry Gaming.
+Foundry VTT is a trademark of Foundry Gaming, LLC. This system and this
+module are independent works and are not affiliated with or endorsed by
+Foundry Gaming.
