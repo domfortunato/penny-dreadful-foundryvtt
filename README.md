@@ -1,12 +1,12 @@
 # Penny Dreadful for Foundry VTT
 
-[Penny Dreadful](https://baphelon.itch.io/penny-dreadful) is a horror-movie
-RPG by [Daniel Fitzpatrick](https://baphelon.itch.io/) with one mechanic:
-flip your pennies. This repo builds two Foundry VTT 14 packages from the same
-code: a module that runs it as a mini-game inside a world of any other system,
-and a standalone system.
+[Penny Dreadful](https://baphelon.itch.io/penny-dreadful) by
+[Daniel Fitzpatrick](https://baphelon.itch.io/) is a minimalist horror TTRPG
+played using only pennies. This repo builds two Foundry VTT 14 packages from
+the same code: a module that runs it as a mini-game inside a world of any
+other system, and a standalone system.
 
-![The Director's scoreboard, with a flip request and its result in chat](docs/director-pov.png)
+![A player's screen after a flip: the scoreboard, four coins from Dice So Nice, and the result in chat](docs/player-pov.jpg)
 
 ## How it plays
 
@@ -26,6 +26,8 @@ ten in the settings.
 - A PC for each player when they join (in the module, only while the
   mini-game is running).
 - The rules, the odds table and a short How To in a compendium.
+
+![The Director's scoreboard, with DL buttons and penny controls on every row](docs/director-pov.jpg)
 
 ## Install
 
@@ -47,6 +49,10 @@ With the module, enable it in your world and start the mini-game from the
 coin in the Token controls. It only ever deletes its own actors and chat
 messages. With the system, the board opens when you join, and `/board`
 brings it back if you close it.
+
+We recommend [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice).
+You don't need it, but with it the pennies tumble across everyone's screen,
+and the Director can pin them there until they sweep them away.
 
 ## Development
 

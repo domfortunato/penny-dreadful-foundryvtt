@@ -1,7 +1,7 @@
 {
   "id": "penny-dreadful",
   "title": "Penny Dreadful",
-  "description": "A horror-movie game with one mechanic: flip your pennies. The game rules are by Daniel Fitzpatrick (CC BY-SA 4.0); this Foundry VTT system is an independent adaptation he is not involved in.",
+  "description": "A minimalist horror TTRPG played using only pennies. The game rules are by Daniel Fitzpatrick (CC BY-SA 4.0); this Foundry VTT system is an independent adaptation he is not involved in.",
   "version": "0.3.1",
   "compatibility": {
     "minimum": "14.365",

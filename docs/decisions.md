@@ -89,7 +89,8 @@ Keep adding to "Things learned the hard way".
 - THE HARD RULE ON DICE SO NICE: never required, never configured, never
   assumed. The manifest does not name it. `module/dice-hold.js` is the only
   CODE that mentions it (the How To recommends it in Dom's own words,
-  `docs/how-to-*.md`, 2026-10-04), and everything there checks for it first: with it
+  `docs/how-to-*.md`, 2026-10-04, and so does the README since 2026-12-19,
+  at his ask), and everything there checks for it first: with it
   active, the board waits for the coins to land and the Director gets hold
   (thumbtack) and clear (broom); without it, no button, no wait, no error.
   Hold works by cancelling the module's own hide timer on every client after

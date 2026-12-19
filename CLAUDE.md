@@ -2,7 +2,7 @@
 
 A Foundry VTT **14** module (id `penny-dreadful-module`, the package for
 Foundry's listing) and system (id `penny-dreadful`) for Daniel Fitzpatrick's
-Penny Dreadful. One mechanic: flip your pennies. Read `README.md` for what it does and
+Penny Dreadful, a minimalist horror TTRPG played using only pennies. Read `README.md` for what it does and
 `docs/player-facing-rules.md` for the whole game.
 
 **`docs/decisions.md` holds the long form** of every rule below: what was
@@ -89,7 +89,8 @@ with a one-line rule here.
 - The board is the same in both flavors; only the mini-game's own Start/End
   differs. Both boards close like any window; the coin and Alt+B reopen them.
 - Dice So Nice: never required, configured or assumed; only `dice-hold.js`
-  mentions it, and it checks first. Never add a system-drawn coin overlay.
+  mentions it in code, and it checks first; the How To and README recommend
+  it (Dom). Never add a system-drawn coin overlay.
 - Chat-card class names are an API: never give a shipped class a new meaning.
 - NPCs hold `npcMaxPennies` (5–10) at most; PCs ten. Every writer reads
   `system.maxPennies`, never the constant.
