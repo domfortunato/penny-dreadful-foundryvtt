@@ -6,7 +6,7 @@ played using only pennies. This repo builds two Foundry VTT 14 packages from
 the same code: a module that runs it as a mini-game inside a world of any
 other system, and a standalone system.
 
-![A player's screen after a flip: the scoreboard, four coins from Dice So Nice, and the result in chat](docs/player-pov.jpg)
+![A player's screen after a flip: five PCs and two NPCs on the scoreboard, four coins from Dice So Nice, and the result in chat](docs/player-pov.jpg)
 
 ## How it plays
 
