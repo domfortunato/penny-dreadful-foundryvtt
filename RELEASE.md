@@ -74,8 +74,11 @@ release carrying module.json + module.zip and system.json + system.zip.
    Check that both read X.Y.Z in Setup.
 
 8. List the version on foundryvtt.com (the module only; the system is not
-   listed). In the package's admin page add version X.Y.Z with the **per-tag**
-   manifest, not the latest one:
+   listed). The first time, there is no package page yet: submit the module
+   with the Package Submission Form (https://foundryvtt.com/creators/submit/)
+   and wait for Foundry's review. Once it is approved, add each version in the
+   package's admin page (https://foundryvtt.com/me/packages/) with the
+   **per-tag** manifest, not the latest one:
 
    ```
    https://github.com/domfortunato/penny-dreadful-foundryvtt/releases/download/X.Y.Z/module.json
