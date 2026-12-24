@@ -4,7 +4,7 @@
 [Daniel Fitzpatrick](https://baphelon.itch.io/) is a minimalist horror TTRPG
 played using only pennies. This repo builds two Foundry VTT 14 packages from
 the same code: a module that runs it as a mini-game inside a world of any
-other system, and a standalone system.
+other system, and a standalone system. Both need Foundry 14.365 or later.
 
 ![A player's screen after a flip: five PCs and two NPCs on the scoreboard, four coins from Dice So Nice, and the result in chat](docs/player-pov.jpg)
 
@@ -29,28 +29,43 @@ ten in the settings.
 
 ## Install
 
-Foundry 14.365 or later. Paste a manifest URL into Setup.
+The module is [listed on Foundry's site](https://foundryvtt.com/packages/penny-dreadful-module).
+In Foundry, open **Add-on Modules**, click **Install Module**, search for
+Penny Dreadful and install it. Then turn the module on in your world.
 
-Module (Add-on Modules → Install Module):
+You can also install it from the manifest URL, at the bottom of the same
+window:
 
-```
-https://github.com/domfortunato/penny-dreadful-foundryvtt/releases/latest/download/module.json
-```
+    https://github.com/domfortunato/penny-dreadful-foundryvtt/releases/latest/download/module.json
 
-System (Game Systems → Install System):
+The system isn't listed. To install it, open **Game Systems**, click
+**Install System** and paste this manifest URL at the bottom of the window:
 
-```
-https://github.com/domfortunato/penny-dreadful-foundryvtt/releases/latest/download/system.json
-```
+    https://github.com/domfortunato/penny-dreadful-foundryvtt/releases/latest/download/system.json
 
-With the module, enable it in your world and start the mini-game from the
-coin in the Token controls. It only ever deletes its own actors and chat
-messages. With the system, the board opens when you join, and `/board`
-brings it back if you close it.
+## Getting started
+
+With the module, click the coins in the Token controls on the left to start
+the mini-game, and the scoreboard opens for you and every player. Without an
+active scene, press Alt+B and start it from the scoreboard's ⋮ menu. The
+module only ever deletes its own actors and chat messages.
+
+With the system, the scoreboard opens when you join. If you close it, Alt+B
+or `/board` brings it back.
+
+The question mark on the scoreboard opens the How To, which you can also
+read here for the [module](docs/how-to-module.md) or the
+[system](docs/how-to-system.md). The book opens the rules and the percent
+sign the odds table. Options are in **Configure Settings** and keys are in
+**Configure Controls**.
 
 We recommend [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice).
 You don't need it, but with it the pennies tumble across everyone's screen,
 and the Director can pin them there until they sweep them away.
+
+If something breaks, or you want something added,
+[open an issue](https://github.com/domfortunato/penny-dreadful-foundryvtt/issues).
+The [changelog](CHANGELOG.md) says what changed in each release.
 
 ## Development
 
